@@ -1,0 +1,5 @@
+# Scripts and configs run on Linux VMs and in containers: always LF.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary

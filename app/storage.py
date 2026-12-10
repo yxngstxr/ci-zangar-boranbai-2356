@@ -24,6 +24,9 @@ class LocalStorage:
     def check(self) -> bool:
         return self.root.is_dir()
 
+    def url(self, key: str, expires: int) -> str | None:
+        return None  # no presigning for a local folder: the API streams the file
+
 
 class S3Storage:
     def __init__(self, bucket: str):
@@ -37,6 +40,12 @@ class S3Storage:
 
     def get(self, key: str) -> bytes:
         return self.client.get_object(Bucket=self.bucket, Key=key)["Body"].read()
+
+    def url(self, key: str, expires: int) -> str | None:
+        """Short-lived presigned GET URL, signed with the instance role's credentials."""
+        return self.client.generate_presigned_url(
+            "get_object", Params={"Bucket": self.bucket, "Key": key}, ExpiresIn=expires
+        )
 
     def check(self) -> bool:
         try:
@@ -57,6 +66,11 @@ class GCSStorage:
 
     def get(self, key: str) -> bytes:
         return self.bucket.blob(key).download_as_bytes()
+
+    def url(self, key: str, expires: int) -> str | None:
+        from datetime import timedelta
+
+        return self.bucket.blob(key).generate_signed_url(expiration=timedelta(seconds=expires), method="GET")
 
     def check(self) -> bool:
         try:

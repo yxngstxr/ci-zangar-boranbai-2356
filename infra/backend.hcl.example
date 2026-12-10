@@ -1,0 +1,6 @@
+# Copy to backend.hcl (git-ignored) after running infra/bootstrap.
+bucket       = "ci-zangar-boranbai-2356-tfstate-<account_id>"
+key          = "platform/terraform.tfstate"
+region       = "us-east-1"
+encrypt      = true
+use_lockfile = true

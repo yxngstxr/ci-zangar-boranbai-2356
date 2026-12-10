@@ -86,3 +86,20 @@ def test_secrets_from_files(tmp_path, monkeypatch):
     assert s.secret_key == GOOD_KEY
     assert s.db_url == "postgresql+psycopg://app_rw:p%40ss%2Fword@db:5432/campus"
     assert s.db_engine == "postgresql"
+
+
+def test_password_policy_variant_no_symbol(client, monkeypatch):
+    # Variant ci-zangar-boranbai-2356: min length 12, symbol NOT required.
+    assert check_password("Tournament2026Final", 12, require_symbol=False)["ok"] is True
+    assert check_password("Tournament2026Final", 12, require_symbol=True)["ok"] is False
+    assert check_password("Short2026Ab", 12, require_symbol=False)["ok"] is False  # 11 chars
+    assert check_password("alllowercase2026", 12, require_symbol=False)["ok"] is False  # no upper
+
+
+def test_attachment_url_local_falls_back(client):
+    item_id = client.post("/api/items", json={"title": "Final"}).json()["id"]
+    assert client.get(f"/api/items/{item_id}/attachment-url").status_code == 404
+    client.post(f"/api/items/{item_id}/attachment", files={"file": ("bracket.txt", b"A vs B", "text/plain")})
+    r = client.get(f"/api/items/{item_id}/attachment-url").json()
+    assert r["url"] == f"/api/items/{item_id}/attachment"
+    assert r["expires_in"] == 300

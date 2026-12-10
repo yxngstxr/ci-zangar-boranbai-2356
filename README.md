@@ -1,3 +1,37 @@
+# Sports tournaments platform — `ci-zangar-boranbai-2356`
+
+Production-grade cloud platform on **AWS (Learner Lab, us-east-1)** for the CSS4005
+final project, built around the `campus-app` template service. Items stored by the app
+are **sports tournaments** (title = tournament name, description = details).
+
+## Personal variant
+
+| Field | Value | Where it is applied |
+|---|---|---|
+| theme | Sports tournaments | `APP_NAME`, [infra/terraform.tfvars](infra/terraform.tfvars) |
+| resource_prefix | `ci-zangar-boranbai-2356` | every resource name + `Project` tag ([infra/versions.tf](infra/versions.tf)) |
+| vpc_cidr | `10.18.0.0/16` | [infra/locals.tf](infra/locals.tf) subnet plan |
+| traffic_pattern | steady | HPA + ASG target tracking, constant-rate load test |
+| rpo / rto | 1 h / 4 h | hourly EBS snapshots + hourly mysqldump; timed drills |
+| monthly_budget_usd | 15 | lab spend counter, cost estimate |
+| db_engine | MySQL 8.4 (primary + replica, self-hosted) | [app/sql/mysql_roles.sql](app/sql/mysql_roles.sql) |
+| clickhouse_required | yes | self-hosted ClickHouse node in the db tier |
+| cluster | k3s-on-autoscaled-vms | k3s server + agent ASG (min 2, 2 AZs) |
+| hpa_cpu_target | 50 % | HPA manifest |
+| password policy | min 12, symbol **not** required | MySQL `validate_password`, `PASSWORD_REQUIRE_SYMBOL=false`, CI test |
+| alarms | CPU > 60 %, 5xx > 10/min | CloudWatch alarms |
+| backup_retention_days | 7 | DLM retention + S3 lifecycle |
+
+### Subnet plan
+
+| Tier | us-east-1a | us-east-1b |
+|---|---|---|
+| public (ALB, NAT) | 10.18.0.0/24 | 10.18.1.0/24 |
+| app (k3s) | 10.18.10.0/24 | 10.18.11.0/24 |
+| db (MySQL, ClickHouse) | 10.18.20.0/24 | 10.18.21.0/24 |
+
+---
+
 # campus-app — final project template
 
 > **CSS4005 Cloud Infrastructure Construction — Final Project template (Narxoz University).** Click **“Use this template”** to create your own public repo.
