@@ -6,3 +6,19 @@ output "subnet_plan" {
     db     = zipmap(var.azs, local.db_subnets)
   }
 }
+
+output "vpc_id" {
+  value = module.network.vpc_id
+}
+
+output "nat_instance_id" {
+  value = module.network.nat_instance_id
+}
+
+output "bucket_name" {
+  value = module.storage.bucket_name
+}
+
+output "secret_names" {
+  value = module.secrets.secret_names
+}

@@ -26,7 +26,7 @@ provider "aws" {
       Project   = var.prefix
       Theme     = var.theme
       ManagedBy = "terraform"
-      Owner     = var.owner
+      Owner     = replace(var.owner, "/[^\\w\\s.:/=+@-]/", "") # tags allow only these characters
     }
   }
 }
