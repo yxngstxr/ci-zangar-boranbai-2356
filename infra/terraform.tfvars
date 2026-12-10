@@ -1,7 +1,7 @@
 # Personal variant -- CSS4005 Final Project. No secrets in this file.
 prefix = "ci-zangar-boranbai-2356"
 theme  = "Sports tournaments"
-owner  = "Zangar Boranbai (2356)"
+owner  = "Zangar Boranbai (s23067958)"
 region = "us-east-1"
 azs    = ["us-east-1a", "us-east-1b"]
 
