@@ -32,7 +32,10 @@ $cmdId = aws ssm send-command --instance-ids $id --document-name AWS-RunShellScr
     --parameters "file://$($tmp.FullName)" --query Command.CommandId --output text
 Remove-Item $tmp
 
+# Output can contain non-ASCII (systemctl prints a bullet): make the AWS CLI and the console use UTF-8.
 $env:PYTHONIOENCODING = 'utf-8'
+$env:PYTHONUTF8 = '1'
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
 do {
     Start-Sleep -Seconds 2
     $status = aws ssm get-command-invocation --command-id $cmdId --instance-id $id --query Status --output text 2>$null
