@@ -8,7 +8,7 @@ metadata:
 data:
   APP_NAME: "Sports tournaments"
   APP_OWNER: "Zangar Boranbai (s23067958)"
-  # app_rw on the MySQL primary (us-east-1a). Failover: point this at the replica 10.18.21.10.
+  # app_rw on the MySQL primary (us-east-1a). Failover: scripts/db-failover.sh promote 10.18.21.10
   DB_URL: "mysql+pymysql://app_rw:${DB_PASSWORD}@10.18.20.10:3306/tournaments"
   STORAGE_BACKEND: "s3"
   BUCKET: "ci-zangar-boranbai-2356-files-758358555496"

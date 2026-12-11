@@ -1,0 +1,15 @@
+# ss -tulpn on the DB VMs after closing unused ports (mysqlx=OFF; ClickHouse mysql/postgresql/interserver ports removed)
+# Fri Dec 11 16:49:21 UTC 2026
+== i-09988aed4c5237628
+ip-10-18-20-10.ec2.internal
+tcp   LISTEN 0      120                            0.0.0.0:3306      0.0.0.0:*    users:(("mysqld",pid=6822,fd=19))         
+	
+== i-09552952ba09bab0c
+ip-10-18-21-10.ec2.internal
+tcp   LISTEN 0      120                            0.0.0.0:3306      0.0.0.0:*    users:(("mysqld",pid=7013,fd=19))         
+	
+== i-0083062cfe2e81d75
+ip-10-18-20-20.ec2.internal
+tcp   LISTEN 0      4096                          0.0.0.0:8123      0.0.0.0:*    users:(("clickhouse-serv",pid=7259,fd=96))
+tcp   LISTEN 0      4096                          0.0.0.0:9000      0.0.0.0:*    users:(("clickhouse-serv",pid=7259,fd=97))
+	

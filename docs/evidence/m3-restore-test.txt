@@ -1,0 +1,10 @@
+# Restore test: latest hourly dump from S3 -> new database tournaments_restore on the primary (sql_log_bin=0, not replicated)
+# RTO target: 4 h
+start 2026-12-11T16:50:35+00:00
+dump: s3://ci-zangar-boranbai-2356-files-758358555496/backups/mysql/2026/12/11/160142.sql.gz
+restored 2026-12-11T16:50:36+00:00, duration 1 s
+items: source=1 restored=1
+repl_check: source=1 restored=1
+checksum items: source=1608980452 restored=1608980452
+cleanup done
+	

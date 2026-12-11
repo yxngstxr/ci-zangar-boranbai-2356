@@ -30,6 +30,18 @@ are **sports tournaments** (title = tournament name, description = details).
 | app (k3s) | 10.18.10.0/24 | 10.18.11.0/24 |
 | db (MySQL, ClickHouse) | 10.18.20.0/24 | 10.18.21.0/24 |
 
+### Database drills (RPO 1 h / RTO 4 h)
+
+| Drill | How | Result | Evidence |
+|---|---|---|---|
+| Restore from backup | latest hourly mysqldump from S3 → new database, row counts + `CHECKSUM TABLE` | 1 s, data identical | [m3-restore-test.txt](docs/evidence/m3-restore-test.txt) |
+| Primary failure | `systemctl stop mysqld` on 10.18.20.10, `scripts/db-failover.sh promote 10.18.21.10` | app down 56 s, 0 rows lost | [m3-failover-drill.txt](docs/evidence/m3-failover-drill.txt) |
+| Failback | `db-failover.sh rejoin` old primary as GTID replica, planned switchover back | 0 rows lost | [m3-failback.txt](docs/evidence/m3-failback.txt) |
+| Closed ports | `mysqlx=OFF`; ClickHouse mysql/postgresql/interserver ports removed | only 3306 / 8123, 9000 listen | [m3-open-ports-after.txt](docs/evidence/m3-open-ports-after.txt) |
+
+Snapshots: AWS Backup takes hourly EBS snapshots of both MySQL data volumes (7-day
+retention, [ADR 0006](docs/adr/0006-aws-backup-for-snapshots.md)); logical dumps run hourly on the replica.
+
 ---
 
 # campus-app — final project template

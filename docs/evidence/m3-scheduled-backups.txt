@@ -1,0 +1,12 @@
+# AWS Backup recovery points (hourly EBS snapshots of the MySQL data volumes, 7-day retention)
+2026-12-11T21:00:00+05:00	COMPLETED	arn:aws:ec2:us-east-1:758358555496:volume/vol-095a4788aef517e9d
+2026-12-11T21:00:00+05:00	COMPLETED	arn:aws:ec2:us-east-1:758358555496:volume/vol-02f2d6884f6a401a2
+2026-12-11T20:00:00+05:00	COMPLETED	arn:aws:ec2:us-east-1:758358555496:volume/vol-02f2d6884f6a401a2
+2026-12-11T20:00:00+05:00	COMPLETED	arn:aws:ec2:us-east-1:758358555496:volume/vol-095a4788aef517e9d
+2026-12-11T19:15:26.148000+05:00	COMPLETED	arn:aws:ec2:us-east-1:758358555496:volume/vol-02f2d6884f6a401a2
+
+# hourly logical dumps in S3
+2026-12-11 19:15:11        905 backups/mysql/2026/12/11/141510.sql.gz
+2026-12-11 20:01:44        906 backups/mysql/2026/12/11/150142.sql.gz
+2026-12-11 21:01:44       1124 backups/mysql/2026/12/11/160142.sql.gz
+2026-12-11 22:00:44       1223 backups/mysql/2026/12/11/170042.sql.gz
