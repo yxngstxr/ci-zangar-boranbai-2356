@@ -30,6 +30,16 @@ are **sports tournaments** (title = tournament name, description = details).
 | app (k3s) | 10.18.10.0/24 | 10.18.11.0/24 |
 | db (MySQL, ClickHouse) | 10.18.20.0/24 | 10.18.21.0/24 |
 
+### CI/CD ([.github/workflows/ci.yml](.github/workflows/ci.yml))
+
+`test` (ruff, pytest, password-policy gate, pip-audit) · `secret-scan` (gitleaks, full history) ·
+`iac` (terraform fmt/validate, Trivy config on infra/ k8s/ Dockerfile) → `build` (Trivy image scan,
+push to ECR with the git SHA as an immutable tag) → `deploy` ([deploy.sh](scripts/deploy.sh) via SSM,
+[smoke.sh](scripts/smoke.sh) through the ALB, automatic [rollback.sh](scripts/rollback.sh) on failure).
+Any failed gate stops the pipeline. Manual "Run workflow" with `image_tag` redeploys / rolls back to a
+previous release. AWS access and its limits: [ADR 0007](docs/adr/0007-ci-aws-credentials.md).
+Runs (green, blocked by gitleaks, rollback): [m5-pipeline-runs.txt](docs/evidence/m5-pipeline-runs.txt).
+
 ### Database drills (RPO 1 h / RTO 4 h)
 
 | Drill | How | Result | Evidence |

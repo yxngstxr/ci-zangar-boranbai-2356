@@ -1,0 +1,20 @@
+# Rollback drill 17:40:25Z: release 661b0d0526f0 is live, roll back to the previous revision
+rolling back deploy/app on i-04ec0d62836d144c3
+deployment.apps/app rolled back
+Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
+deployment "app" successfully rolled out
+5         deploy f2096d258d9c
+7         deploy 661b0d0526f0
+8         deploy f2096d258d9c
+
+758358555496.dkr.ecr.us-east-1.amazonaws.com/ci-zangar-boranbai-2356/app:f2096d258d9c
+	
+# smoke test after rollback (expects the previous release f2096d258d9c)
+smoke test https://ci-zangar-boranbai-2356-alb-658504920.us-east-1.elb.amazonaws.com (expect git_sha=f2096d258d9c)
+try 1: /readyz=200 git_sha=f2096d258d9c
+SMOKE OK
+# 17:40:58Z done

@@ -1,0 +1,15 @@
+# GitHub Actions runs (workflow "ci", https://github.com/yxngstxr/ci-zangar-boranbai-2356/actions)
+
+1. Failed to start (YAML syntax error in a step name, line 52) - fixed in the next commit
+   https://github.com/yxngstxr/ci-zangar-boranbai-2356/actions/runs/48837652237
+
+2. GREEN run on main, commit 661b0d0526f0: test, secret-scan, iac, build (pushed to ECR), deploy (rollout + smoke) all success
+   https://github.com/yxngstxr/ci-zangar-boranbai-2356/actions/runs/48837970988
+   live after the run: /info -> git_sha 661b0d0526f0 ; rollout history 7 = deploy 661b0d0526f0
+
+3. BLOCKED run on branch demo/blocked-secret-leak (a fake AWS key was committed):
+   secret-scan = failure (gitleaks), build = skipped, deploy = skipped -> nothing pushed to ECR, nothing deployed
+   https://github.com/yxngstxr/ci-zangar-boranbai-2356/actions/runs/48838621425
+   (the branch was deleted afterwards; it never reached main)
+
+4. Rollback: see m5-rollback.txt (kubectl rollout undo via scripts/rollback.sh, 33 s, smoke test OK)
