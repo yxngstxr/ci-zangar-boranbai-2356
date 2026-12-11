@@ -74,7 +74,11 @@ resource "aws_vpc_security_group_egress_rule" "nat_out" {
 }
 
 resource "aws_instance" "nat" {
-  ami                         = data.aws_ssm_parameter.al2023.value
+  ami = data.aws_ssm_parameter.al2023.value
+  # a newer AMI release must not replace or roll running infrastructure; new environments still get the latest
+  lifecycle {
+    ignore_changes = [ami]
+  }
   instance_type               = var.nat_instance_type
   subnet_id                   = aws_subnet.public[0].id
   vpc_security_group_ids      = [aws_security_group.nat.id]

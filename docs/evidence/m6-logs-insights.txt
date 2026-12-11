@@ -1,0 +1,10 @@
+# Logs Insights: one request found by request_id (group /ci-zangar-boranbai-2356/app, JSON logs shipped by Fluent Bit)
+# curl -X POST /api/items  -> response header X-Request-Id: 235754b9dd654323
+## query: fields @timestamp, method, path, status, duration_ms, @logStream | filter request_id = "235754b9dd654323"
+  2026-12-11 19:14:55.656  POST  /api/items  201  94.1  ip-10-18-11-24.ec2.internal-app
+  records matched: 1.0
+
+## query: requests by status, last 15 min:  stats count(*) by status | filter path != "/readyz" and path != "/healthz"
+  POST  /api/items  201  1  94.1  94.1
+  GET  /api/items  200  5  5.96  10.1
+  records matched: 6.0

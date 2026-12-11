@@ -14,3 +14,8 @@ AVD-AWS-0104
 # False positive: the ConfigMap holds only file paths (*_FILE) and the DB_URL template
 # with a ${DB_PASSWORD} placeholder. Real secrets come from Secrets Manager via a Secret.
 AVD-KSV-0109
+
+# SNS topic for the alarms is not KMS-encrypted: CloudWatch alarms cannot publish to a topic
+# encrypted with the AWS-managed key, and a customer-managed key costs $1/month (budget $15).
+# The topic carries only alarm names and thresholds, no personal or business data.
+AVD-AWS-0095

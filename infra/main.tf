@@ -83,3 +83,22 @@ module "cluster" {
 
   depends_on = [module.network]
 }
+
+module "monitoring" {
+  source                  = "./modules/monitoring"
+  prefix                  = var.prefix
+  region                  = var.region
+  alert_email             = var.alert_email
+  alert_cpu_pct           = var.alert_cpu_pct
+  alert_5xx_per_min       = var.alert_5xx_per_min
+  log_retention_days      = var.backup_retention_days
+  asg_name                = "${var.prefix}-asg-k3s-agents" # same name as module.cluster (a literal keeps this module independent of cluster changes)
+  alb_arn_suffix          = module.loadbalancer.alb_arn_suffix
+  target_group_arn_suffix = module.loadbalancer.target_group_arn_suffix
+  instance_ids = {
+    mysql_primary = module.database.instance_ids.mysql_primary
+    mysql_replica = module.database.instance_ids.mysql_replica
+    clickhouse    = module.database.instance_ids.clickhouse
+    nat           = module.network.nat_instance_id
+  }
+}

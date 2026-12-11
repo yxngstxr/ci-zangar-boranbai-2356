@@ -1,0 +1,139 @@
+# Central logging: Fluent Bit runs on every node (DaemonSet), tails the app's JSON logs from
+# /var/log/containers and ships them to the CloudWatch log group /<prefix>/app (7 days).
+# The app logs one JSON object per request (request_id, method, path, status, duration_ms), so
+# Logs Insights can filter by request_id:  filter request_id = "..."  (see docs/evidence/m6-*).
+# Credentials: the node's instance profile (IMDS). Egress: NAT -> CloudWatch Logs.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: logging
+  labels:
+    pod-security.kubernetes.io/enforce: privileged # hostPath /var/log (read-only) needs it
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: fluent-bit
+  namespace: logging
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fluent-bit-config
+  namespace: logging
+data:
+  fluent-bit.conf: |
+    [SERVICE]
+        Flush        5
+        Log_Level    warn
+        Parsers_File parsers.conf
+
+    [INPUT]
+        Name              tail
+        Tag               app
+        Path              /var/log/containers/app-*_tournaments_app-*.log
+        multiline.parser  cri
+        DB                /var/lib/fluent-bit/flb_state.db
+        Mem_Buf_Limit     5MB
+        Skip_Long_Lines   On
+        Refresh_Interval  10
+
+    # the CRI line wraps the app's JSON in "log": parse it so every field becomes searchable
+    [FILTER]
+        Name          parser
+        Match         app
+        Key_Name      log
+        Parser        app_json
+        Reserve_Data  On
+
+    [OUTPUT]
+        Name                cloudwatch_logs
+        Match               app
+        region              us-east-1
+        log_group_name      /ci-zangar-boranbai-2356/app
+        log_stream_prefix   ${NODE_NAME}-
+        auto_create_group   Off
+        retry_limit         5
+  parsers.conf: |
+    [PARSER]
+        Name        app_json
+        Format      json
+        Time_Key    ts
+        Time_Format %Y-%m-%dT%H:%M:%S.%L%z
+        Time_Keep   On
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: fluent-bit
+  namespace: logging
+  labels:
+    app: fluent-bit
+spec:
+  selector:
+    matchLabels:
+      app: fluent-bit
+  updateStrategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: fluent-bit
+    spec:
+      serviceAccountName: fluent-bit
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 20
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: fluent-bit
+          image: public.ecr.aws/aws-observability/aws-for-fluent-bit:2.34.1
+          imagePullPolicy: IfNotPresent
+          args: ["/fluent-bit/bin/fluent-bit", "-c", "/fluent-bit/etc/fluent-bit.conf"]
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: AWS_REGION
+              value: "us-east-1"
+          resources:
+            requests:
+              cpu: 20m
+              memory: 48Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          securityContext:
+            runAsUser: 0 # container log files under /var/log/pods are root-only
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: config
+              mountPath: /fluent-bit/etc
+              readOnly: true
+            - name: varlog
+              mountPath: /var/log
+              readOnly: true
+            - name: state
+              mountPath: /var/lib/fluent-bit
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: config
+          configMap:
+            name: fluent-bit-config
+        - name: varlog
+          hostPath:
+            path: /var/log
+        - name: state
+          hostPath:
+            path: /var/lib/fluent-bit
+            type: DirectoryOrCreate
+        - name: tmp
+          emptyDir:
+            sizeLimit: 16Mi

@@ -1,0 +1,262 @@
+# Metrics publisher: once a minute sends the application's RED metrics (scraped from each pod's
+# /metrics, Prometheus format) and the cluster state (nodes, pods, HPA from the Kubernetes API)
+# to CloudWatch, namespaces CI/App and CI/K3s. They feed the dashboards and the db-down alarm.
+# CloudWatch credentials come from the node's instance profile (IMDS, hop limit 2 for pods).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: metrics-publisher
+  namespace: tournaments
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: metrics-publisher
+  namespace: tournaments
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+  - apiGroups: ["autoscaling"]
+    resources: ["horizontalpodautoscalers"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: metrics-publisher
+  namespace: tournaments
+subjects:
+  - kind: ServiceAccount
+    name: metrics-publisher
+    namespace: tournaments
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: metrics-publisher
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: tournaments-metrics-publisher-nodes
+rules:
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: tournaments-metrics-publisher-nodes
+subjects:
+  - kind: ServiceAccount
+    name: metrics-publisher
+    namespace: tournaments
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: tournaments-metrics-publisher-nodes
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: metrics-publisher-script
+  namespace: tournaments
+data:
+  publisher.py: |
+    """Publish RED + cluster metrics to CloudWatch every INTERVAL seconds (stdlib + boto3)."""
+    import json
+    import os
+    import re
+    import ssl
+    import time
+    import urllib.request
+
+    import boto3
+
+    NS = os.environ.get("NAMESPACE", "tournaments")
+    INTERVAL = int(os.environ.get("INTERVAL", "60"))
+    SKIP_ROUTES = {"/healthz", "/readyz", "/metrics"}  # probes are not user traffic
+    SA = "/var/run/secrets/kubernetes.io/serviceaccount"
+    TOKEN = open(f"{SA}/token").read().strip()
+    CTX = ssl.create_default_context(cafile=f"{SA}/ca.crt")
+    API = "https://kubernetes.default.svc"
+    cw = boto3.client("cloudwatch")
+    LINE = re.compile(r"^([a-zA-Z_:][a-zA-Z0-9_:]*)(\{[^}]*\})?\s+([-+0-9.eEInf]+)")
+    LABEL = re.compile(r'(\w+)="([^"]*)"')
+
+
+    def kube(path):
+        req = urllib.request.Request(API + path, headers={"Authorization": f"Bearer {TOKEN}"})
+        with urllib.request.urlopen(req, context=CTX, timeout=10) as r:  # noqa: S310
+            return json.load(r)
+
+
+    def scrape(ip):
+        """-> counters {(metric, status class): value}, gauges {name: value} for one pod."""
+        with urllib.request.urlopen(f"http://{ip}:8000/metrics", timeout=5) as r:  # noqa: S310
+            text = r.read().decode()
+        counters, gauges = {"requests": 0.0, "errors": 0.0, "lat_sum": 0.0, "lat_count": 0.0}, {}
+        for line in text.splitlines():
+            m = LINE.match(line)
+            if not m:
+                continue
+            name, labels, value = m.group(1), dict(LABEL.findall(m.group(2) or "")), float(m.group(3))
+            if labels.get("route") in SKIP_ROUTES:
+                continue
+            if name == "http_requests_total":
+                counters["requests"] += value
+                if labels.get("status", "").startswith("5"):
+                    counters["errors"] += value
+            elif name == "http_request_duration_seconds_sum":
+                counters["lat_sum"] += value
+            elif name == "http_request_duration_seconds_count":
+                counters["lat_count"] += value
+            elif name in ("db_up", "items_total"):
+                gauges[name] = value
+        return counters, gauges
+
+
+    def put(namespace, data):
+        items = [
+            {"MetricName": k, "Value": v, "Unit": u}
+            for k, (v, u) in data.items()
+            if v is not None
+        ]
+        for i in range(0, len(items), 20):
+            cw.put_metric_data(Namespace=namespace, MetricData=items[i : i + 20])
+
+
+    previous = {}  # pod name -> counters at the last scrape
+
+
+    def cycle():
+        pods = kube(f"/api/v1/namespaces/{NS}/pods?labelSelector=app%3Dtournaments")["items"]
+        running = [p for p in pods if p["status"].get("phase") == "Running" and not p["metadata"].get("deletionTimestamp")]
+        ready = [
+            p for p in running
+            if any(c["type"] == "Ready" and c["status"] == "True" for c in p["status"].get("conditions", []))
+        ]
+        delta = {"requests": 0.0, "errors": 0.0, "lat_sum": 0.0, "lat_count": 0.0}
+        db_up, items = [], []
+        for p in ready:
+            name, ip = p["metadata"]["name"], p["status"].get("podIP")
+            try:
+                cur, gauges = scrape(ip)
+            except OSError:
+                continue
+            prev = previous.get(name)
+            if prev is not None:
+                for k in delta:
+                    d = cur[k] - prev[k]
+                    delta[k] += d if d >= 0 else cur[k]  # counter reset = pod restarted
+            previous[name] = cur
+            if "db_up" in gauges:
+                db_up.append(gauges["db_up"])
+            if "items_total" in gauges:
+                items.append(gauges["items_total"])
+        for gone in set(previous) - {p["metadata"]["name"] for p in pods}:
+            del previous[gone]
+
+        app = {"Requests": (delta["requests"], "Count"), "Errors5xx": (delta["errors"], "Count")}
+        if delta["lat_count"] > 0:
+            app["LatencyAvgSeconds"] = (delta["lat_sum"] / delta["lat_count"], "Seconds")
+        if db_up:
+            app["DbUp"] = (min(db_up), "Count")
+        if items:
+            app["ItemsTotal"] = (max(items), "Count")
+        put("CI/App", app)
+
+        nodes = kube("/api/v1/nodes")["items"]
+        node_ready = sum(
+            any(c["type"] == "Ready" and c["status"] == "True" for c in n["status"]["conditions"]) for n in nodes
+        )
+        k3s = {
+            "NodesTotal": (len(nodes), "Count"),
+            "NodesReady": (node_ready, "Count"),
+            "PodsRunning": (len(running), "Count"),
+            "PodsReady": (len(ready), "Count"),
+        }
+        try:
+            hpa = kube(f"/apis/autoscaling/v2/namespaces/{NS}/horizontalpodautoscalers/app")
+            k3s["HpaCurrentReplicas"] = (hpa["status"].get("currentReplicas", 0), "Count")
+            k3s["HpaDesiredReplicas"] = (hpa["status"].get("desiredReplicas", 0), "Count")
+            k3s["HpaMaxReplicas"] = (hpa["spec"]["maxReplicas"], "Count")
+            for metric in hpa["status"].get("currentMetrics", []):
+                if metric["type"] == "Resource" and metric["resource"]["name"] == "cpu":
+                    k3s["HpaCpuUtilizationPercent"] = (metric["resource"]["current"].get("averageUtilization"), "Percent")
+        except OSError:
+            pass
+        put("CI/K3s", k3s)
+        print(json.dumps({"app": {k: v[0] for k, v in app.items()}, "k3s": {k: v[0] for k, v in k3s.items()}}), flush=True)
+
+
+    while True:
+        started = time.time()
+        try:
+            cycle()
+        except Exception as exc:  # keep publishing: one failed cycle must not stop the loop
+            print(json.dumps({"error": repr(exc)}), flush=True)
+        time.sleep(max(1, INTERVAL - (time.time() - started)))
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: metrics-publisher
+  namespace: tournaments
+  labels:
+    app: metrics-publisher
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate # a single publisher: two would double-count the deltas
+  selector:
+    matchLabels:
+      app: metrics-publisher
+  template:
+    metadata:
+      labels:
+        app: metrics-publisher
+    spec:
+      serviceAccountName: metrics-publisher
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: publisher
+          image: __IMAGE__ # the app image already contains python and boto3
+          imagePullPolicy: IfNotPresent
+          command: ["python", "/scripts/publisher.py"]
+          env:
+            - name: AWS_DEFAULT_REGION
+              value: "us-east-1"
+            - name: NAMESPACE
+              value: "tournaments"
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              cpu: 100m
+              memory: 160Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: script
+              mountPath: /scripts
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: script
+          configMap:
+            name: metrics-publisher-script
+        - name: tmp
+          emptyDir:
+            sizeLimit: 16Mi

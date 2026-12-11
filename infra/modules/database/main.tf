@@ -23,9 +23,13 @@ locals {
 # ---------- Launch templates (one per VM role) ----------
 
 resource "aws_launch_template" "mysql" {
-  for_each      = local.mysql_nodes
-  name          = "${var.prefix}-lt-mysql-${each.key}"
-  image_id      = data.aws_ssm_parameter.al2023.value
+  for_each = local.mysql_nodes
+  name     = "${var.prefix}-lt-mysql-${each.key}"
+  image_id = data.aws_ssm_parameter.al2023.value
+  # a newer AMI release must not replace or roll running infrastructure; new environments still get the latest
+  lifecycle {
+    ignore_changes = [image_id]
+  }
   instance_type = var.mysql_instance_type
 
   iam_instance_profile {
@@ -78,8 +82,12 @@ resource "aws_launch_template" "mysql" {
 }
 
 resource "aws_launch_template" "clickhouse" {
-  name          = "${var.prefix}-lt-clickhouse"
-  image_id      = data.aws_ssm_parameter.al2023.value
+  name     = "${var.prefix}-lt-clickhouse"
+  image_id = data.aws_ssm_parameter.al2023.value
+  # a newer AMI release must not replace or roll running infrastructure; new environments still get the latest
+  lifecycle {
+    ignore_changes = [image_id]
+  }
   instance_type = var.clickhouse_instance_type
 
   iam_instance_profile {

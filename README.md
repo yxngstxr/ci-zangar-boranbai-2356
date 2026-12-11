@@ -30,6 +30,14 @@ are **sports tournaments** (title = tournament name, description = details).
 | app (k3s) | 10.18.10.0/24 | 10.18.11.0/24 |
 | db (MySQL, ClickHouse) | 10.18.20.0/24 | 10.18.21.0/24 |
 
+### Monitoring and logging (CloudWatch, [ADR 0008](docs/adr/0008-cloudwatch-monitoring.md))
+
+- Dashboards `ci-zangar-boranbai-2356-app` (RED, ALB targets, pods, HPA) and `-infra` (nodes, ASG, DB tier, replication lag, alarms).
+- Alarms with SNS email: CPU > 60 %, 5xx > 10/min, unhealthy targets, p95 > 1 s, replication lag, DB unreachable.
+- Logs: Fluent Bit → `/ci-zangar-boranbai-2356/app`; find one request with `filter request_id = "..."` in Logs Insights.
+- Load test: `scripts/loadtest.sh` (k6 from a temporary VM in the VPC, [loadtest/k6.js](loadtest/k6.js)).
+- Evidence: `docs/evidence/m6-*.txt`.
+
 ### CI/CD ([.github/workflows/ci.yml](.github/workflows/ci.yml))
 
 `test` (ruff, pytest, password-policy gate, pip-audit) · `secret-scan` (gitleaks, full history) ·

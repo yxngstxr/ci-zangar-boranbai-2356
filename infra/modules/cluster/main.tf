@@ -14,8 +14,12 @@ locals {
 # ---------- server ----------
 
 resource "aws_launch_template" "server" {
-  name          = "${var.prefix}-lt-k3s-server"
-  image_id      = data.aws_ssm_parameter.al2023.value
+  name     = "${var.prefix}-lt-k3s-server"
+  image_id = data.aws_ssm_parameter.al2023.value
+  # a newer AMI release must not replace or roll running infrastructure; new environments still get the latest
+  lifecycle {
+    ignore_changes = [image_id]
+  }
   instance_type = var.server_instance_type
 
   iam_instance_profile {
@@ -71,8 +75,12 @@ resource "aws_instance" "server" {
 # ---------- agents (ASG) ----------
 
 resource "aws_launch_template" "agent" {
-  name          = "${var.prefix}-lt-k3s-agent"
-  image_id      = data.aws_ssm_parameter.al2023.value
+  name     = "${var.prefix}-lt-k3s-agent"
+  image_id = data.aws_ssm_parameter.al2023.value
+  # a newer AMI release must not replace or roll running infrastructure; new environments still get the latest
+  lifecycle {
+    ignore_changes = [image_id]
+  }
   instance_type = var.agent_instance_type
 
   iam_instance_profile {
@@ -124,6 +132,8 @@ resource "aws_autoscaling_group" "agents" {
   health_check_grace_period = 420
   target_group_arns         = [var.target_group_arn]
   default_instance_warmup   = 300
+  metrics_granularity       = "1Minute"
+  enabled_metrics           = ["GroupDesiredCapacity", "GroupInServiceInstances", "GroupMinSize", "GroupMaxSize", "GroupTotalInstances"] # node-scaling chart
 
   launch_template {
     id      = aws_launch_template.agent.id

@@ -153,8 +153,40 @@ RandomizedDelaySec=120
 [Install]
 WantedBy=timers.target
 UNIT
+  # ---- replication lag -> CloudWatch every minute (alarm ci-zangar-boranbai-2356-mysql-replication-lag) ----
+  cat > /usr/local/bin/mysql-replication-lag.sh <<'LAG'
+#!/bin/bash
+# Publishes Seconds_Behind_Source to CloudWatch; 3600 when replication is stopped or broken.
+# Prints nothing and publishes nothing on a node that is not a replica (alarm treats missing data as breaching).
+S=$(mysql --defaults-extra-file=/etc/mysql-backup.cnf -e 'SHOW REPLICA STATUS\G' 2>/dev/null) || exit 0
+[ -n "$S" ] || exit 0
+IO=$(awk '/Replica_IO_Running:/{print $2}' <<<"$S")
+SQLT=$(awk '/Replica_SQL_Running:/{print $2}' <<<"$S")
+LAGS=$(awk '/Seconds_Behind_Source:/{print $2}' <<<"$S")
+if [ "$IO" = Yes ] && [ "$SQLT" = Yes ] && [ "$LAGS" != NULL ]; then V="$LAGS"; else V=3600; fi
+aws cloudwatch put-metric-data --region ${region} --namespace CI/MySQL --metric-name ReplicationLagSeconds --unit Seconds --value "$V"
+LAG
+  chmod 0755 /usr/local/bin/mysql-replication-lag.sh
+  cat > /etc/systemd/system/mysql-replication-lag.service <<'UNIT'
+[Unit]
+Description=Publish MySQL replication lag to CloudWatch
+After=mysqld.service
+[Service]
+Type=oneshot
+User=dbbackup
+Environment=HOME=/tmp
+ExecStart=/usr/local/bin/mysql-replication-lag.sh
+UNIT
+  cat > /etc/systemd/system/mysql-replication-lag.timer <<'UNIT'
+[Unit]
+Description=Publish MySQL replication lag every minute
+[Timer]
+OnCalendar=minutely
+[Install]
+WantedBy=timers.target
+UNIT
   systemctl daemon-reload
-  systemctl enable --now mysql-backup.timer
+  systemctl enable --now mysql-backup.timer mysql-replication-lag.timer
 fi
 
 echo "bootstrap done $(date -Is)"
