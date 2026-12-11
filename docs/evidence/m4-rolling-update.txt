@@ -1,0 +1,9 @@
+# Rolling update e1f15e73c443 -> f2096d258d9c, traffic generated INSIDE AWS (NAT instance -> ALB, ~110 s, every 0.1 s)
+# status code counts:
+    920 200
+
+# ALB CloudWatch, 30 min window covering 3 rollouts (deploy, undo, deploy):
+#   HTTPCode_ELB_5XX_Count = none, HTTPCode_Target_5XX_Count = none, 502 = none, 504 = none
+# Note: an earlier run from a home connection showed 2-3 'Connection timed out' (curl 000)
+# at TCP connect; the ALB recorded no 5xx, so these were client-network timeouts.
+# Zero-downtime settings: maxUnavailable 0 / maxSurge 1, readiness /readyz, preStop sleep 10, PDB minAvailable 1.

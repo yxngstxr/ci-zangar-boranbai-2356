@@ -1,0 +1,20 @@
+# Rollback with kubectl rollout undo (f2096d258d9c -> e1f15e73c443), under traffic
+deployment.apps/app 
+REVISION  CHANGE-CAUSE
+1         deploy e1f15e73c443
+2         deploy f2096d258d9c
+
+deployment.apps/app rolled back
+Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
+deployment "app" successfully rolled out
+deployment.apps/app 
+REVISION  CHANGE-CAUSE
+2         deploy f2096d258d9c
+3         deploy e1f15e73c443
+
+758358555496.dkr.ecr.us-east-1.amazonaws.com/ci-zangar-boranbai-2356/app:e1f15e73c443
+	

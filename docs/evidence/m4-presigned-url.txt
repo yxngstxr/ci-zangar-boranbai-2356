@@ -8,3 +8,6 @@ Final: A vs B, 18:00
 HTTP 200
 --- same object without a signature (bucket is private, Block Public Access):
 HTTP 403
+# Same presigned URL requested at 15:47:34Z, retried at 15:55:30Z (> 300 s later):
+<Code>AccessDenied</Code>
+<Message>Request has expired</Message>
