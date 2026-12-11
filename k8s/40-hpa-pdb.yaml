@@ -1,0 +1,35 @@
+# Variant: hpa_cpu_target = 50 %. Steady traffic -> no aggressive scale-up behaviour needed.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: app
+  namespace: tournaments
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: app
+  minReplicas: 2
+  maxReplicas: 8
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 120
+---
+# Keep at least one replica during node drains (zone drill, instance refresh).
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: app
+  namespace: tournaments
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: tournaments

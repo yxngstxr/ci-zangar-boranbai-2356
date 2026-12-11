@@ -53,3 +53,33 @@ module "database" {
   # DB nodes need egress (packages) through the NAT before they boot.
   depends_on = [module.network]
 }
+
+module "registry" {
+  source = "./modules/registry"
+  prefix = var.prefix
+}
+
+module "loadbalancer" {
+  source            = "./modules/loadbalancer"
+  prefix            = var.prefix
+  vpc_id            = module.network.vpc_id
+  public_subnet_ids = module.network.public_subnet_ids
+  alb_sg_id         = module.security.alb_sg_id
+  ingress_nodeport  = module.security.ingress_nodeport
+}
+
+module "cluster" {
+  source           = "./modules/cluster"
+  prefix           = var.prefix
+  region           = var.region
+  app_subnet_ids   = module.network.app_subnet_ids
+  app_subnet_cidrs = local.app_subnets
+  app_sg_id        = module.security.app_sg_id
+  instance_profile = local.instance_profile
+  k3s_secret_arn   = module.secrets.k3s_secret_arn
+  target_group_arn = module.loadbalancer.target_group_arn
+  ingress_nodeport = module.security.ingress_nodeport
+  hpa_cpu_target   = var.hpa_cpu_target
+
+  depends_on = [module.network]
+}

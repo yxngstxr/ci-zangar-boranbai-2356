@@ -1,0 +1,21 @@
+#!/bin/bash
+# k3s AGENT bootstrap (Auto Scaling Group) -- ${prefix}. Joins the cluster at boot.
+set -euo pipefail
+exec > >(tee -a /var/log/k3s-bootstrap.log) 2>&1
+echo "bootstrap start $(date -Is)"
+REGION="${region}"
+K3S_SECRET_ID="${k3s_secret_id}"
+
+${node_common}
+
+# Wait for the API server (it may still be booting on a fresh apply).
+for i in $(seq 1 90); do
+  curl -sk -o /dev/null "https://${server_ip}:6443/ping" && break
+  echo "waiting for k3s server ${server_ip}"; sleep 10
+done
+
+curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION="${k3s_version}" K3S_URL="https://${server_ip}:6443" sh -s - agent \
+  --node-ip "$NODE_IP" \
+  --node-label "topology.kubernetes.io/zone=$AZ" --node-label "topology.kubernetes.io/region=$REGION"
+
+echo "bootstrap done $(date -Is)"

@@ -31,3 +31,19 @@ output "database" {
     instance_ids     = module.database.instance_ids
   }
 }
+
+output "ecr_repository_url" {
+  value = module.registry.repository_url
+}
+
+output "alb_url" {
+  value = "https://${module.loadbalancer.alb_dns_name}"
+}
+
+output "cluster" {
+  value = {
+    server_id = module.cluster.server_id
+    server_ip = module.cluster.server_ip
+    asg_name  = module.cluster.asg_name
+  }
+}

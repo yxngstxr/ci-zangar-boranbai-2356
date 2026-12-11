@@ -1,0 +1,24 @@
+# Non-secret configuration. Secrets (SECRET_KEY, DB_PASSWORD, CLICKHOUSE_URL) come from
+# the app-secrets Secret, created at deploy time from AWS Secrets Manager (scripts/deploy.sh).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: tournaments
+data:
+  APP_NAME: "Sports tournaments"
+  APP_OWNER: "Zangar Boranbai (s23067958)"
+  # app_rw on the MySQL primary (us-east-1a). Failover: point this at the replica 10.18.21.10.
+  DB_URL: "mysql+pymysql://app_rw:${DB_PASSWORD}@10.18.20.10:3306/tournaments"
+  STORAGE_BACKEND: "s3"
+  BUCKET: "ci-zangar-boranbai-2356-files-758358555496"
+  AWS_DEFAULT_REGION: "us-east-1"
+  LOG_LEVEL: "INFO"
+  LOG_FORMAT: "json"
+  PASSWORD_MIN_LENGTH: "12"
+  PASSWORD_REQUIRE_SYMBOL: "false"
+  PRESIGN_EXPIRY_SECONDS: "300"
+  # secrets are read from files mounted from the Secret
+  SECRET_KEY_FILE: "/run/secrets/app/SECRET_KEY"
+  DB_PASSWORD_FILE: "/run/secrets/app/DB_PASSWORD"
+  CLICKHOUSE_URL_FILE: "/run/secrets/app/CLICKHOUSE_URL"

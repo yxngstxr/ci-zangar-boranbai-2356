@@ -1,0 +1,10 @@
+# Presigned URL (PRESIGN_EXPIRY_SECONDS=300) -- requested 2026-12-11T15:47:34Z
+expires_in: 300
+url: https://ci-zangar-boranbai-2356-files-758358555496.s3.amazonaws.com/items/1/9a4751af655d4524a8dd9fe24b1a7025
+query: AWSAccessKeyId=<redacted>&Signature=<redacted>&x-amz-security-token=<redacted>&Expires=1797004355
+--- download with the signed URL now:
+Final: A vs B, 18:00
+
+HTTP 200
+--- same object without a signature (bucket is private, Block Public Access):
+HTTP 403

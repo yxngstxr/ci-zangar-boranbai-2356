@@ -1,0 +1,49 @@
+#!/bin/bash
+# k3s SERVER bootstrap -- ${prefix}. No secrets in this file.
+set -euo pipefail
+exec > >(tee -a /var/log/k3s-bootstrap.log) 2>&1
+echo "bootstrap start $(date -Is)"
+REGION="${region}"
+K3S_SECRET_ID="${k3s_secret_id}"
+
+${node_common}
+
+# Traefik (bundled ingress) exposed as NodePort ${ingress_nodeport}: the ALB forwards there.
+mkdir -p /var/lib/rancher/k3s/server/manifests
+cat > /var/lib/rancher/k3s/server/manifests/traefik-config.yaml <<'YAML'
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+  namespace: kube-system
+spec:
+  valuesContent: |-
+    deployment:
+      replicas: 2
+    service:
+      type: NodePort
+    ports:
+      web:
+        nodePort: ${ingress_nodeport}
+      websecure:
+        nodePort: 30443
+    affinity:
+      podAntiAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              topologyKey: topology.kubernetes.io/zone
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: traefik
+YAML
+
+curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION="${k3s_version}" sh -s - server \
+  --node-ip "$NODE_IP" --tls-san "$NODE_IP" \
+  --node-label "topology.kubernetes.io/zone=$AZ" --node-label "topology.kubernetes.io/region=$REGION" \
+  --node-taint "CriticalAddonsOnly=true:NoExecute" \
+  --disable servicelb \
+  --secrets-encryption \
+  --write-kubeconfig-mode 0600
+
+echo "bootstrap done $(date -Is)"
