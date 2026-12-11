@@ -1,0 +1,15 @@
+# Alarm drill 1/2: ci-zangar-boranbai-2356-cpu-high (average CPU of the k3s agents > 60 %, period 5 min)
+# 19:45:30Z: 2 busy loops started on every agent via SSM for 8 min (stress without extra tools)
+## state history (local time UTC+5)
+2026-12-12T00:56:49.838000+05:00	Alarm updated from ALARM to OK
+2026-12-12T00:48:49.837000+05:00	Alarm updated from OK to ALARM
+2026-12-12T00:06:49.836000+05:00	Alarm updated from INSUFFICIENT_DATA to OK
+## average agent CPU, 5-min datapoints (local time UTC+5; 19:45Z burn = 00:45 local): peak 83.7 %
+2026-12-12T00:17:00+05:00	37.30724655708325
+2026-12-12T00:22:00+05:00	52.71708971565399
+2026-12-12T00:27:00+05:00	5.379130208504232
+2026-12-12T00:32:00+05:00	1.6192616316842223
+2026-12-12T00:37:00+05:00	1.6553947979001866
+2026-12-12T00:42:00+05:00	71.35174375273657
+2026-12-12T00:47:00+05:00	83.70895993904645
+2026-12-12T00:52:00+05:00	1.7631101803854385
