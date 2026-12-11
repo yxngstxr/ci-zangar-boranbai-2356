@@ -49,7 +49,7 @@ jobs:
         run: ruff check . && ruff format --check .
       - name: Unit tests
         run: pytest -q
-      - name: Password-policy gate (variant: min 12, symbol not required)
+      - name: "Password-policy gate (variant - min 12, symbol not required)"
         run: pytest -v tests/test_policy.py
       - name: Dependency audit (known CVEs in requirements.txt)
         run: pip-audit -r requirements.txt --progress-spinner off
