@@ -1,17 +1,41 @@
-# Starting point only: lint + tests. Extending it (build, security scans,
-# push to a registry, deploy, rollback) is part of your project.
+# CI/CD for ci-zangar-boranbai-2356 (Sports tournaments).
+#
+#   every push / PR:   test (lint, unit tests, password-policy gate, dependency audit)
+#                      secret-scan (gitleaks, full history)
+#                      iac (terraform fmt + validate, Trivy misconfiguration scan of infra/ k8s/ Dockerfile)
+#                      build (docker build + Trivy image scan)          <- needs all three above
+#   push to main only: build also pushes the image to ECR (tag = 12-char git SHA, immutable)
+#                      deploy (scripts/deploy.sh via SSM) -> smoke test through the ALB
+#                      -> automatic rollback (kubectl rollout undo) if the smoke test fails
+#   manual run:        "Run workflow" with image_tag = an existing tag: redeploy / roll back to it
+#
+# Any failed gate stops the pipeline: nothing is pushed or deployed.
+# AWS access: Learner Lab has no OIDC provider for GitHub, so the lab session credentials are
+# stored as repository secrets (AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY / AWS_SESSION_TOKEN)
+# and must be refreshed after every Start Lab (they expire after ~4 h). See docs/adr/0007.
 name: ci
 
 on:
   push:
-    branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Existing image tag (12-char git SHA) to deploy / roll back to"
+        required: true
 
 permissions:
   contents: read
 
+env:
+  AWS_REGION: us-east-1
+  PREFIX: ci-zangar-boranbai-2356
+  TRIVY_IMAGE: aquasec/trivy:0.58.1
+  GITLEAKS_IMAGE: zricethezav/gitleaks:v8.21.2
+
 jobs:
   test:
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,6 +44,121 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements-dev.txt
-      - run: pip install -r requirements-dev.txt
-      - run: ruff check . && ruff format --check .
-      - run: pytest -q
+      - run: pip install -r requirements-dev.txt pip-audit==2.7.3
+      - name: Lint
+        run: ruff check . && ruff format --check .
+      - name: Unit tests
+        run: pytest -q
+      - name: Password-policy gate (variant: min 12, symbol not required)
+        run: pytest -v tests/test_policy.py
+      - name: Dependency audit (known CVEs in requirements.txt)
+        run: pip-audit -r requirements.txt --progress-spinner off
+
+  secret-scan:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # scan the whole history, not only the last commit
+      - name: gitleaks
+        run: docker run --rm -v "$PWD:/repo" "$GITLEAKS_IMAGE" detect --source /repo --redact -v
+
+  iac:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.3
+      - name: terraform fmt
+        run: terraform fmt -check -recursive -diff infra
+      - name: terraform validate
+        run: |
+          terraform -chdir=infra init -backend=false -input=false
+          terraform -chdir=infra validate
+      - name: Trivy misconfiguration scan (Terraform, k8s manifests, Dockerfile)
+        # HIGH/CRITICAL fail the job; accepted findings are listed with reasons in .trivyignore
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src "$TRIVY_IMAGE" config \
+            --severity HIGH,CRITICAL --exit-code 1 --ignorefile .trivyignore .
+
+  build:
+    needs: [test, secret-scan, iac]
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: tag
+        run: echo "tag=${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+      - name: docker build
+        run: docker build -t "app:${{ steps.tag.outputs.tag }}" .
+      - name: Trivy image scan (fixable HIGH/CRITICAL CVEs and secrets fail the build)
+        # google/auth/crypt is skipped: its compiled module contains the PEM marker strings
+        # "-----BEGIN RSA PRIVATE KEY-----" (parser constants), a known false positive.
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" image \
+            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
+            --skip-dirs /venv/lib/python3.12/site-packages/google/auth/crypt \
+            "app:${{ steps.tag.outputs.tag }}"
+      - name: AWS credentials (lab session)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Push to ECR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          TAG="${{ steps.tag.outputs.tag }}"
+          REGISTRY="$(aws sts get-caller-identity --query Account --output text).dkr.ecr.$AWS_REGION.amazonaws.com"
+          REPO="$PREFIX/app"
+          aws ecr get-login-password | docker login --username AWS --password-stdin "$REGISTRY"
+          # tags are immutable: a re-run of the same commit reuses the image already pushed
+          if aws ecr describe-images --repository-name "$REPO" --image-ids imageTag="$TAG" >/dev/null 2>&1; then
+            echo "image $REPO:$TAG already in ECR"
+          else
+            docker tag "app:$TAG" "$REGISTRY/$REPO:$TAG"
+            docker push "$REGISTRY/$REPO:$TAG"
+          fi
+
+  deploy:
+    needs: [build]
+    # needs + always(): also runs for a manual rollback, when build is skipped
+    if: >-
+      always() &&
+      ((github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.build.result == 'success') ||
+       github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false # never interrupt a rollout half-way
+    env:
+      TAG: ${{ github.event.inputs.image_tag || needs.build.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Deploy to k3s (rolling update, waits for readiness)
+        id: deploy
+        run: bash scripts/deploy.sh "$TAG"
+      - name: Smoke test through the ALB
+        id: smoke
+        run: bash scripts/smoke.sh "$TAG"
+      - name: Roll back on failure
+        if: failure() && steps.deploy.outcome != 'skipped'
+        run: |
+          echo "::error::deploy or smoke test of $TAG failed - rolling back to the previous revision"
+          bash scripts/rollback.sh

@@ -1,0 +1,16 @@
+# Accepted Trivy misconfiguration findings. Each one is a deliberate design decision;
+# everything else at HIGH/CRITICAL fails the pipeline.
+
+# ALB is internet-facing by design: it is the only public entry point (HTTPS 443,
+# HTTP 80 redirects). Everything behind it is in private subnets. (ADR 0003, ADR 0004)
+AVD-AWS-0053
+
+# Security-group egress 0.0.0.0/0 on NAT, app, DB and ClickHouse SGs: private VMs reach
+# AWS APIs (ECR, S3, Secrets Manager, SSM) and package repos through the single NAT
+# instance. VPC interface endpoints would allow tighter egress but cost ~$7/month each,
+# which does not fit the $15 budget (ADR 0001). Ingress stays restricted SG-to-SG.
+AVD-AWS-0104
+
+# False positive: the ConfigMap holds only file paths (*_FILE) and the DB_URL template
+# with a ${DB_PASSWORD} placeholder. Real secrets come from Secrets Manager via a Secret.
+AVD-KSV-0109
