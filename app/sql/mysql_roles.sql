@@ -1,26 +1,16 @@
 -- Least-privilege users for MySQL 8.4 -- variant ci-zangar-boranbai-2356.
--- Rendered at boot by infra/scripts/mysql-primary.sh: the __PLACEHOLDERS__ are
--- replaced with passwords fetched from AWS Secrets Manager. Never commit real ones.
+-- Applied once on the PRIMARY by infra/modules/database/mysql.sh.tftpl; the
+-- statements replicate to the replica. The __PLACEHOLDERS__ are replaced at boot
+-- with passwords fetched from AWS Secrets Manager. Never commit real passwords.
 --
--- Password policy (variant: min length 12, symbol NOT required) is also set
--- persistently in /etc/mysql/conf.d/policy.cnf so it survives restarts:
---   validate_password.length            = 12
---   validate_password.policy            = MEDIUM
---   validate_password.mixed_case_count  = 1
---   validate_password.number_count      = 1
---   validate_password.special_char_count = 0   <- no symbol required
-
-INSTALL COMPONENT IF NOT EXISTS 'file://component_validate_password';
-SET PERSIST validate_password.length = 12;
-SET PERSIST validate_password.policy = 'MEDIUM';
-SET PERSIST validate_password.mixed_case_count = 1;
-SET PERSIST validate_password.number_count = 1;
-SET PERSIST validate_password.special_char_count = 0;
+-- The password policy (validate_password component, variant: length 12, symbol
+-- NOT required -> special_char_count = 0) is installed by the boot script before
+-- this file runs, so every password below is checked against it.
 
 CREATE DATABASE IF NOT EXISTS tournaments CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 
 -- admin: schema owner, used by humans on the DB host via SSM, never by the app.
-CREATE USER IF NOT EXISTS 'admin'@'localhost'  IDENTIFIED BY '__ADMIN_PASSWORD__';
+CREATE USER IF NOT EXISTS 'admin'@'localhost' IDENTIFIED BY '__ADMIN_PASSWORD__';
 -- app_rw: the app. k3s nodes live in the app subnets 10.18.10.0/24 + 10.18.11.0/24
 -- (= 10.18.10.0/23); pod traffic is SNATed to the node IP. CIDR hosts need MySQL >= 8.0.23.
 CREATE USER IF NOT EXISTS 'app_rw'@'10.18.10.0/23' IDENTIFIED BY '__APP_RW_PASSWORD__' WITH MAX_USER_CONNECTIONS 50;
@@ -38,9 +28,7 @@ GRANT SELECT ON tournaments.* TO 'app_ro'@'10.18.10.0/23';
 GRANT REPLICATION SLAVE ON *.* TO 'repl'@'10.18.20.0/23';
 GRANT SELECT, SHOW VIEW, TRIGGER, LOCK TABLES, EVENT, RELOAD, PROCESS, REPLICATION CLIENT ON *.* TO 'backup'@'localhost';
 
-FLUSH PRIVILEGES;
-
 -- Evidence for the report (expected to FAIL):
 --   as app_ro:  INSERT INTO tournaments.items(title) VALUES ('x');   -> ERROR 1142 INSERT command denied
 --   as app_rw:  DROP TABLE tournaments.items;                        -> ERROR 1142 DROP command denied
---   as admin:   CREATE USER 'weak'@'%' IDENTIFIED BY 'short1A';      -> ERROR 1819 does not satisfy policy
+--   as admin:   CREATE USER 'weak'@'localhost' IDENTIFIED BY 'Short1a';  -> ERROR 1819 does not satisfy policy

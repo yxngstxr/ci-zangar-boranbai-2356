@@ -1,0 +1,15 @@
+== i-09988aed4c5237628
+0.0.0.0:3306 users:(("mysqld",pid=2005,fd=23))
+*:33060 users:(("mysqld",pid=2005,fd=19))
+	
+== i-09552952ba09bab0c
+0.0.0.0:3306 users:(("mysqld",pid=2001,fd=23))
+*:33060 users:(("mysqld",pid=2001,fd=19))
+	
+== i-0083062cfe2e81d75
+0.0.0.0:8123 users:(("clickhouse-serv",pid=1962,fd=50))
+0.0.0.0:9009 users:(("clickhouse-serv",pid=1962,fd=46))
+0.0.0.0:9004 users:(("clickhouse-serv",pid=1962,fd=52))
+0.0.0.0:9005 users:(("clickhouse-serv",pid=1962,fd=53))
+0.0.0.0:9000 users:(("clickhouse-serv",pid=1962,fd=51))
+	

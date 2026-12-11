@@ -1,0 +1,16 @@
+# Replication test: write on primary (us-east-1a), read on replica (us-east-1b)
+inserted
+	
++----+------------------------------------------------+---------------------+-----------------------------+
+| id | note                                           | ts                  | read_on                     |
++----+------------------------------------------------+---------------------+-----------------------------+
+|  1 | written on primary ip-10-18-20-10.ec2.internal | 2026-12-11 14:13:54 | ip-10-18-21-10.ec2.internal |
++----+------------------------------------------------+---------------------+-----------------------------+
++-------------------+
+| @@super_read_only |
++-------------------+
+|                 1 |
++-------------------+
+--- write on replica must fail:
+ERROR 1290 (HY000) at line 1: The MySQL server is running with the --super-read-only option so it cannot execute this statement
+	failed to run commands: exit status 1

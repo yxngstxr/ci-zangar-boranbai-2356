@@ -1,0 +1,11 @@
+# Logical backup (mysqldump on the replica, as non-root user dbbackup) -> S3
+
+Dec 11 14:15:10 ip-10-18-21-10.ec2.internal mysql-backup.sh[26496]: backup uploaded to s3://ci-zangar-boranbai-2356-files-758358555496/backups/mysql/2026/12/11/141510.sql.gz
+Dec 11 14:15:10 ip-10-18-21-10.ec2.internal systemd[1]: mysql-backup.service: Deactivated successfully.
+Dec 11 14:15:10 ip-10-18-21-10.ec2.internal systemd[1]: Finished mysql-backup.service - Logical MySQL backup to S3.
+-r--------. 1 dbbackup dbbackup 55 Dec 11 14:12 /etc/mysql-backup.cnf
+-r--------. 1 root     root     53 Dec 11 14:12 /root/.my.cnf
+Fri 2026-12-11 15:00:20 UTC 45min left    -                           -       mysql-backup.timer               mysql-backup.service
+	
+# objects in s3://ci-zangar-boranbai-2356-files-758358555496/backups/mysql/
+2026-12-11 19:15:11  905 Bytes backups/mysql/2026/12/11/141510.sql.gz

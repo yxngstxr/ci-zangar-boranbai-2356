@@ -1,0 +1,15 @@
+# DB port 3306 from the PUBLIC tier (NAT instance 10.18.0.x) -> must fail
+10.18.0.67 
+10.18.20.10:3306 unreachable (timeout/refused)
+10.18.21.10:3306 unreachable (timeout/refused)
+10.18.20.20:8123 unreachable
+	
+# DB instances have no public IP:
+-----------------------------------------------------------------------------------------
+|                                   DescribeInstances                                   |
++----------------------------------------+--------------+----------------+--------------+
+|  ci-zangar-boranbai-2356-mysql-replica |  10.18.21.10 |  None          |  us-east-1b  |
+|  ci-zangar-boranbai-2356-mysql-primary |  10.18.20.10 |  None          |  us-east-1a  |
+|  None                                  |  10.18.20.20 |  None          |  us-east-1a  |
+|  ci-zangar-boranbai-2356-nat           |  10.18.0.67  |  18.212.225.70 |  us-east-1a  |
++----------------------------------------+--------------+----------------+--------------+

@@ -26,3 +26,6 @@ iptables -F FORWARD
 iptables -A FORWARD -j ACCEPT
 service iptables save
 systemctl enable --now iptables
+
+# Remote access only through SSM Session Manager: no SSH daemon.
+systemctl disable --now sshd.service || true

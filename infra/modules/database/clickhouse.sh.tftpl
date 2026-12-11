@@ -1,0 +1,62 @@
+#!/bin/bash
+# ClickHouse analytics node bootstrap -- ${prefix}. Password from Secrets Manager at boot.
+set -euo pipefail
+exec > >(tee -a /var/log/db-bootstrap.log) 2>&1
+echo "bootstrap start $(date -Is)"
+export HOME=/root
+
+REGION="${region}"
+APP_SECRET_ID="${app_secret_id}"
+
+${common}
+
+if ! rpm -q clickhouse-server; then
+  curl -fsSL https://packages.clickhouse.com/rpm/clickhouse.repo -o /etc/yum.repos.d/clickhouse.repo
+  dnf -y install clickhouse-server clickhouse-client
+fi
+
+# Small-instance tuning, listen on the private interface (SG + NACL restrict who can reach it).
+cat > /etc/clickhouse-server/config.d/ci-zangar.xml <<'XML'
+<clickhouse>
+  <listen_host>0.0.0.0</listen_host>
+  <!-- only HTTP 8123 (app) and native 9000 (local client) are needed: close the rest -->
+  <mysql_port remove="1"/>
+  <postgresql_port remove="1"/>
+  <interserver_http_port remove="1"/>
+  <max_server_memory_usage_to_ram_ratio>0.6</max_server_memory_usage_to_ram_ratio>
+  <mark_cache_size>268435456</mark_cache_size>
+  <logger><level>warning</level></logger>
+</clickhouse>
+XML
+
+PW=$(aws secretsmanager get-secret-value --region "$REGION" --secret-id "$APP_SECRET_ID" \
+  --query SecretString --output text | jq -r .CLICKHOUSE_PASSWORD)
+HASH=$(printf '%s' "$PW" | sha256sum | cut -d' ' -f1)
+umask 077
+cat > /etc/clickhouse-server/users.d/ci-zangar.xml <<XML
+<clickhouse>
+  <users>
+    <!-- built-in "default" user: local only -->
+    <default>
+      <networks replace="replace"><ip>::1</ip><ip>127.0.0.1</ip></networks>
+    </default>
+    <!-- the app: insert/select on the analytics database, only from the app subnets -->
+    <analytics>
+      <password_sha256_hex>$HASH</password_sha256_hex>
+      <networks>%{ for cidr in app_subnets }<ip>${cidr}</ip>%{ endfor }</networks>
+      <profile>default</profile>
+      <quota>default</quota>
+      <grants><query>GRANT CREATE TABLE, INSERT, SELECT ON tournaments.*</query></grants>
+    </analytics>
+  </users>
+</clickhouse>
+XML
+chown -R clickhouse:clickhouse /etc/clickhouse-server/users.d /etc/clickhouse-server/config.d
+chmod 0400 /etc/clickhouse-server/users.d/ci-zangar.xml
+
+systemctl enable clickhouse-server
+systemctl restart clickhouse-server
+for i in $(seq 1 30); do clickhouse-client -q "SELECT 1" && break; sleep 3; done
+clickhouse-client -q "CREATE DATABASE IF NOT EXISTS tournaments"
+
+echo "bootstrap done $(date -Is)"

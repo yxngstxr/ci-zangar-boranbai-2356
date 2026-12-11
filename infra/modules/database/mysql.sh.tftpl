@@ -1,0 +1,160 @@
+#!/bin/bash
+# MySQL 8.4 ${role} bootstrap -- ${prefix}. Runs once at first boot (cloud-init).
+# No secrets in this file: passwords are read from Secrets Manager with the
+# instance profile, at boot, and written only to root/service-owned 0400 files.
+set -euo pipefail
+exec > >(tee -a /var/log/db-bootstrap.log) 2>&1
+echo "bootstrap start $(date -Is)"
+export HOME=/root # cloud-init runs without HOME: the mysql client must find /root/.my.cnf
+
+REGION="${region}"
+ROLE="${role}"
+SECRET_ID="${db_secret_id}"
+PRIMARY_IP="${primary_ip}"
+SERVER_ID="${server_id}"
+BUCKET="${bucket}"
+DEV="/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_${volume_id_nodash}"
+
+${common}
+
+# ---- data disk: separate encrypted EBS volume mounted at /var/lib/mysql ----
+for i in $(seq 1 120); do [ -e "$DEV" ] && break; echo "waiting for data disk"; sleep 5; done
+blkid "$DEV" || mkfs.xfs -L mysqldata "$DEV"
+mkdir -p /var/lib/mysql
+grep -q mysqldata /etc/fstab || echo "LABEL=mysqldata /var/lib/mysql xfs defaults,nofail 0 2" >> /etc/fstab
+systemctl daemon-reload
+mount -a
+
+# ---- MySQL 8.4 LTS from the official repository ----
+if ! rpm -q mysql-community-server; then
+  dnf -y install https://repo.mysql.com/mysql84-community-release-el9-1.noarch.rpm
+  dnf -y install mysql-community-server
+fi
+
+# The community RPM's /etc/my.cnf does not include my.cnf.d: add it.
+mkdir -p /etc/my.cnf.d
+grep -q '^!includedir /etc/my.cnf.d' /etc/my.cnf || echo '!includedir /etc/my.cnf.d' >> /etc/my.cnf
+cat > /etc/my.cnf.d/ci-zangar.cnf <<CNF
+[mysqld]
+server-id                  = $SERVER_ID
+bind-address               = 0.0.0.0
+# X Protocol (33060) is not used: keep the port closed
+mysqlx                     = OFF
+log_bin                    = mysql-bin
+binlog_format              = ROW
+gtid_mode                  = ON
+enforce_gtid_consistency   = ON
+# binlogs kept 7 days = backup_retention_days (point-in-time window)
+binlog_expire_logs_seconds = ${binlog_expire_seconds}
+relay_log                  = relay-bin
+innodb_buffer_pool_size    = 256M
+max_connections            = 120
+performance_schema         = OFF
+slow_query_log             = ON
+long_query_time            = 1
+# password policy (variant: min length 12, symbol NOT required)
+loose-validate_password.length             = ${password_min_length}
+loose-validate_password.policy             = MEDIUM
+loose-validate_password.mixed_case_count   = 1
+loose-validate_password.number_count       = 1
+loose-validate_password.special_char_count = ${special_char_count}
+CNF
+
+# Initialise the datadir ourselves (empty root password, socket only) unless the
+# disk already holds data (instance replaced, disk kept / restored from snapshot).
+chown mysql:mysql /var/lib/mysql
+if [ ! -d /var/lib/mysql/mysql ]; then
+  mysqld --initialize-insecure --user=mysql --datadir=/var/lib/mysql
+fi
+systemctl enable --now mysqld
+
+SECRET=$(aws secretsmanager get-secret-value --region "$REGION" --secret-id "$SECRET_ID" --query SecretString --output text)
+pw() { echo "$SECRET" | jq -r ".$1"; }
+
+if [ ! -f /root/.my.cnf ]; then
+  # Local-only statements (sql_log_bin=0): not written to the binlog, not replicated.
+  mysql -uroot <<SQL
+SET sql_log_bin = 0;
+INSTALL COMPONENT 'file://component_validate_password';
+SET PERSIST validate_password.length = ${password_min_length};
+SET PERSIST validate_password.policy = 'MEDIUM';
+SET PERSIST validate_password.mixed_case_count = 1;
+SET PERSIST validate_password.number_count = 1;
+SET PERSIST validate_password.special_char_count = ${special_char_count};
+ALTER USER 'root'@'localhost' IDENTIFIED BY '$(pw admin)';
+SQL
+  umask 077
+  printf '[client]\nuser=root\npassword=%s\n' "$(pw admin)" > /root/.my.cnf
+  chmod 0400 /root/.my.cnf
+fi
+
+if [ "$ROLE" = "primary" ]; then
+  # Users, grants and the schema: binlogged, so they replicate to the replica.
+  cat > /root/roles.sql <<'ROLES'
+${roles_sql}
+ROLES
+  sed -e "s/__ADMIN_PASSWORD__/$(pw admin)/" \
+      -e "s/__APP_RW_PASSWORD__/$(pw app_rw)/" \
+      -e "s/__APP_RO_PASSWORD__/$(pw app_ro)/" \
+      -e "s/__REPL_PASSWORD__/$(pw repl)/" \
+      -e "s/__BACKUP_PASSWORD__/$(pw backup)/" /root/roles.sql | mysql
+  rm -f /root/roles.sql
+else
+  # Replica: wait for the primary (other AZ), then start GTID auto-position replication.
+  for i in $(seq 1 180); do
+    mysql -h "$PRIMARY_IP" -urepl -p"$(pw repl)" --ssl-mode=REQUIRED -e 'SELECT 1' >/dev/null 2>&1 && break
+    echo "waiting for primary $PRIMARY_IP"; sleep 10
+  done
+  if [ -z "$(mysql -N -e 'SHOW REPLICA STATUS')" ]; then
+    mysql <<SQL
+CHANGE REPLICATION SOURCE TO
+  SOURCE_HOST = '$PRIMARY_IP', SOURCE_PORT = 3306,
+  SOURCE_USER = 'repl', SOURCE_PASSWORD = '$(pw repl)',
+  SOURCE_AUTO_POSITION = 1, SOURCE_SSL = 1, GET_SOURCE_PUBLIC_KEY = 1;
+START REPLICA;
+SET PERSIST super_read_only = ON;
+SQL
+  fi
+
+  # ---- hourly logical backup (RPO 1 h) to S3, run on the replica as a non-root user ----
+  id dbbackup >/dev/null 2>&1 || useradd --system --no-create-home --shell /sbin/nologin dbbackup
+  umask 077
+  printf '[client]\nuser=backup\npassword=%s\n' "$(pw backup)" > /etc/mysql-backup.cnf
+  chown dbbackup:dbbackup /etc/mysql-backup.cnf
+  chmod 0400 /etc/mysql-backup.cnf
+  cat > /usr/local/bin/mysql-backup.sh <<'BACKUP'
+#!/bin/bash
+# Hourly mysqldump of the tournaments schema to s3://BUCKET/backups/mysql/ (lifecycle: 7 days).
+set -euo pipefail
+KEY="backups/mysql/$(date -u +%Y/%m/%d/%H%M%S).sql.gz"
+mysqldump --defaults-extra-file=/etc/mysql-backup.cnf --single-transaction --routines --events \
+  --set-gtid-purged=OFF --databases tournaments | gzip | aws s3 cp - "s3://BUCKET/$KEY" --sse AES256
+echo "backup uploaded to s3://BUCKET/$KEY"
+BACKUP
+  sed -i "s/BUCKET/$BUCKET/g" /usr/local/bin/mysql-backup.sh
+  chmod 0755 /usr/local/bin/mysql-backup.sh
+  cat > /etc/systemd/system/mysql-backup.service <<'UNIT'
+[Unit]
+Description=Logical MySQL backup to S3
+After=mysqld.service
+[Service]
+Type=oneshot
+User=dbbackup
+Environment=HOME=/tmp
+ExecStart=/usr/local/bin/mysql-backup.sh
+UNIT
+  cat > /etc/systemd/system/mysql-backup.timer <<'UNIT'
+[Unit]
+Description=Hourly logical MySQL backup (RPO 1 h)
+[Timer]
+OnCalendar=hourly
+Persistent=true
+RandomizedDelaySec=120
+[Install]
+WantedBy=timers.target
+UNIT
+  systemctl daemon-reload
+  systemctl enable --now mysql-backup.timer
+fi
+
+echo "bootstrap done $(date -Is)"

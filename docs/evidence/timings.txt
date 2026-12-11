@@ -1,0 +1,2 @@
+﻿terraform destroy (M2, 2026-12-11T01:54:56): 01:26
+terraform apply M2 from scratch (2026-12-11T19:02:21): 01:30
