@@ -16,13 +16,17 @@ $albArn = (aws elbv2 describe-load-balancers --names "$p-alb" --query 'LoadBalan
 $kube = 'export KUBECONFIG=/etc/rancher/k3s/k3s.yaml PATH=/usr/local/bin:$PATH;'
 
 $steps = @(
-  @('s03-db-unreachable', 'DB port is not reachable from the public tier, DB VMs have no public IP', { Get-Content docs\evidence\m3-db-unreachable.txt }),
+  @('s03-db-unreachable', 'DB port is not reachable from the public tier, DB VMs have no public IP', {
+      .\scripts\ssm-run.ps1 nat 'echo "# DB ports from the PUBLIC tier (NAT instance $(hostname -I)) -> must fail"; for t in 10.18.20.10:3306 10.18.21.10:3306 10.18.20.20:8123; do timeout 3 bash -c "</dev/tcp/${t%:*}/${t#*:}" 2>/dev/null && echo "$t OPEN (BAD)" || echo "$t unreachable (timeout/refused)"; done'
+      ''
+      Write-Host '# DB instances have no public IP:'
+      aws ec2 describe-instances --filters "Name=tag:Name,Values=$p-mysql-*,$p-clickhouse" 'Name=instance-state-name,Values=running' --query 'Reservations[].Instances[].[Tags[?Key==`Name`]|[0].Value,PrivateIpAddress,PublicIpAddress||`none`,Placement.AvailabilityZone]' --output table }),
   @('s03-ss-tulpn', 'Open ports on the DB VMs (ss -tulpn)', {
       .\scripts\ssm-run.ps1 mysql-primary 'ss -tulpn | grep LISTEN'
       .\scripts\ssm-run.ps1 clickhouse 'ss -tulpn | grep LISTEN' }),
   @('s04-nodes-zones', 'Cluster nodes per zone', { .\scripts\ssm-run.ps1 k3s-server "$kube kubectl get nodes -L topology.kubernetes.io/zone" }),
   @('s04-pods-hpa', 'Pods spread over zones + HPA (target 50 %)', {
-      .\scripts\ssm-run.ps1 k3s-server "$kube kubectl -n tournaments get pods -o wide; kubectl -n tournaments get hpa" }),
+      .\scripts\ssm-run.ps1 k3s-server "$kube kubectl -n tournaments get pods -o custom-columns=POD:.metadata.name,READY:.status.containerStatuses[0].ready,STATUS:.status.phase,NODE:.spec.nodeName; kubectl get nodes -L topology.kubernetes.io/zone; kubectl -n tournaments get hpa" }),
   @('s04-rollout-history', 'Rolling update history', { .\scripts\ssm-run.ps1 k3s-server "$kube kubectl -n tournaments rollout history deploy/app" }),
   @('s05-listeners', 'ALB listeners (443 HTTPS, 80 redirect) and health check', {
       aws elbv2 describe-listeners --load-balancer-arn $albArn --query 'Listeners[].[Port,Protocol,SslPolicy,DefaultActions[0].Type]' --output table
@@ -31,26 +35,36 @@ $steps = @(
       aws elbv2 describe-target-health --target-group-arn $tg --query 'TargetHealthDescriptions[].[Target.Id,TargetHealth.State]' --output table }),
   @('s05-scaling-policies', 'Node-level scaling policy (target tracking CPU)', {
       aws autoscaling describe-policies --auto-scaling-group-name "$p-asg-k3s-agents" --query 'ScalingPolicies[].[PolicyName,PolicyType,TargetTrackingConfiguration.TargetValue]' --output table }),
-  @('s05-loadtest', 'k6 load test and scaling during the test', { Get-Content docs\evidence\m6-loadtest-scaling.txt }),
+  @('s05-loadtest', 'k6 load test and scaling during the test', { Get-Content docs\evidence\m7-loadtest-scaling.txt }),
   @('s05-self-healing', 'Self-healing: pod kill and node terminate', { Get-Content docs\evidence\m4-self-healing.txt }),
   @('s06-lifecycle', 'S3 lifecycle rules', {
       $b = "$p-files-" + (aws sts get-caller-identity --query Account --output text)
-      aws s3api get-bucket-lifecycle-configuration --bucket $b }),
+      aws s3api get-bucket-lifecycle-configuration --bucket $b --query 'Rules[].[ID,Filter.Prefix,Status,Transitions[0].Days,Transitions[0].StorageClass,Expiration.Days,NoncurrentVersionExpiration.NoncurrentDays]' --output table }),
   @('s06-presigned', 'Presigned URL works and expires', { Get-Content docs\evidence\m4-presigned-url.txt }),
   @('s07-replication', 'MySQL replication running, lag 0', {
       .\scripts\ssm-run.ps1 mysql-replica 'export HOME=/root; mysql -e "SHOW REPLICA STATUS\G" | grep -E "Source_Host|Replica_IO_Running|Replica_SQL_Running|Seconds_Behind_Source"' }),
   @('s07-roles-denials', 'app_ro / app_rw denied actions', { Get-Content docs\evidence\m3-role-denials.txt }),
   @('s07-weak-password', 'Weak password rejected by the app (min length 12)', {
-      curl.exe -sk -X POST "https://$alb/api/admin/check-password" -H 'content-type: application/json' -d '{"password":"short1"}'
+      $f = Join-Path $env:TEMP 'pw.json'
+      Write-Host '# POST /api/admin/check-password  {"password":"short1"}'
+      [IO.File]::WriteAllText($f, '{"password":"short1"}')
+      curl.exe -sk -X POST "https://$alb/api/admin/check-password" -H 'content-type: application/json' --data-binary "@$f"
       ''
-      curl.exe -sk -X POST "https://$alb/api/admin/check-password" -H 'content-type: application/json' -d '{"password":"correct horse battery"}'
+      Write-Host '# POST /api/admin/check-password  {"password":"correct horse battery"}'
+      [IO.File]::WriteAllText($f, '{"password":"correct horse battery"}')
+      curl.exe -sk -X POST "https://$alb/api/admin/check-password" -H 'content-type: application/json' --data-binary "@$f"
+      ''
+      Write-Host '# POST /api/admin/check-password  {"password":"CorrectHorse2026"}  (16 chars, no symbol)'
+      [IO.File]::WriteAllText($f, '{"password":"CorrectHorse2026"}')
+      curl.exe -sk -X POST "https://$alb/api/admin/check-password" -H 'content-type: application/json' --data-binary "@$f"
       ''
       Get-Content docs\evidence\m3-password-policy.txt -TotalCount 20 }),
   @('s07-restore', 'Restore test from the S3 dump (1 s)', { Get-Content docs\evidence\m3-restore-test.txt }),
   @('s07-failover', 'Failover drill (56 s downtime, 0 rows lost)', { Get-Content docs\evidence\m3-failover-drill.txt }),
   @('s09-ecr-scan', 'Images in ECR (immutable git-SHA tags) and tag immutability', {
       aws ecr describe-repositories --repository-names "$p/app" --query 'repositories[0].[repositoryName,imageTagMutability,imageScanningConfiguration.scanOnPush]' --output table
-      aws ecr describe-images --repository-name "$p/app" --query 'sort_by(imageDetails,&imagePushedAt)[].[imageTags[0],imagePushedAt]' --output table }),
+      aws ecr describe-images --repository-name "$p/app" --query 'sort_by(imageDetails,&imagePushedAt)[?imageTags!=`null`].[imageTags[0],imagePushedAt]' --output table
+      Write-Host '# Vulnerability scan: Trivy runs in the CI build job and fails the build on fixable HIGH/CRITICAL CVEs (see the Actions screenshot).' }),
   @('s12-alarm-history', 'Alarm fired and resolved (history)', {
       aws cloudwatch describe-alarm-history --alarm-name "$p-alb-5xx" --history-item-type StateUpdate --max-records 6 --query 'AlarmHistoryItems[].[Timestamp,HistorySummary]' --output table
       aws cloudwatch describe-alarm-history --alarm-name "$p-cpu-high" --history-item-type StateUpdate --max-records 6 --query 'AlarmHistoryItems[].[Timestamp,HistorySummary]' --output table }),
