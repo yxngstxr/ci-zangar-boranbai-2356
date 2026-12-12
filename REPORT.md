@@ -12,7 +12,7 @@ screenshot in `docs/screenshots/` (resource prefix `ci-zangar-boranbai-2356` vis
 | Track | AWS Learner Lab (account 758358555496) |
 | Region / zones | us-east-1, zones us-east-1a and us-east-1b |
 | Repository | https://github.com/yxngstxr/ci-zangar-boranbai-2356 (public) |
-| Demo video | (link added at submission; the platform is torn down) |
+| Demo video | https://youtu.be/nFI5CdSjS2o |
 | Submission date | 2026-12-14 |
 
 Theme: **Sports tournaments** — a FastAPI app to manage tournaments and matches, MySQL for data,
@@ -552,7 +552,7 @@ replica and a documented promote procedure cover the DB; the others are accepted
 | Operational excellence | Everything is code (Terraform, manifests, scripts); CI/CD with smoke test and automatic rollback; runbook scripts for failover and rollback; drills recorded in `docs/evidence`. |
 | Security | Private app and DB tiers, SG chaining plus NACL, no SSH, IMDSv2, secrets in Secrets Manager, scans in CI, encryption at rest (S3, EBS) and in transit (TLS). Gaps: broad LabRole, self-signed cert. |
 | Reliability | Two zones, ALB health checks, HPA and ASG self-healing, replica with promote drill (64 s, 0 rows lost), hourly backups with a timed restore, zone-failure drill. Gaps: single NAT/server/primary. |
-| Performance efficiency | Right-sized t3 nodes; k6 164k requests with p95 72 ms; scaling from measured CPU; ClickHouse for analytics instead of loading MySQL. |
+| Performance efficiency | Right-sized t3 nodes; k6 161,326 requests, 0 failed, p95 109 ms; scaling from measured CPU; ClickHouse for analytics instead of loading MySQL. |
 | Cost optimization | $15 budget vs ~$127/month if left on: destroy after each session, NAT instance, self-hosted DB, gp3, lifecycle rules (docs/cost.md). |
 | Sustainability | Burstable small instances, scale-in after load, destroy when idle, 7-day log retention. |
 
@@ -573,7 +573,16 @@ and destroyed on demand. The budget alert is not available in the Learner Lab; t
 
 ### Teardown proof
 
-TEARDOWN_RESULT
+After the demo video was recorded the whole platform was removed with `terraform destroy` on 2026-12-12:
+**123 resources destroyed, exit code 0** ([teardown-destroy.log](docs/evidence/teardown-destroy.log)). A read-only check
+([scripts/teardown-check.ps1](scripts/teardown-check.ps1), output in [teardown-check.txt](docs/evidence/teardown-check.txt))
+then found no instances, volumes, snapshots, VPC, load balancer, registry, secrets, backup vault, alarms or log groups of
+the project. The only remaining object is the Terraform state bucket, created by `infra/bootstrap` and kept on purpose
+so that the platform can be rebuilt with `terraform apply`.
+
+**Teardown check: nothing left**
+
+![Teardown check: nothing left](docs/screenshots/s13-teardown-empty.png)
 
 ## 14. Reflection
 

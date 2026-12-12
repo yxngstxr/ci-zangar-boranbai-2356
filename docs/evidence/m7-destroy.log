@@ -2889,7 +2889,7 @@ Terraform will perform the following actions:
       - arn                             = "arn:aws:sns:us-east-1:758358555496:ci-zangar-boranbai-2356-alerts:85ab16ac-c5bb-4a9e-9540-275e0d056b3b" -> null
       - confirmation_timeout_in_minutes = 1 -> null
       - confirmation_was_authenticated  = false -> null
-      - endpoint                        = "zangarboranbai01@gmail.com" -> null
+      - endpoint                        = "<e-mail redacted>" -> null
       - endpoint_auto_confirms          = false -> null
       - id                              = "arn:aws:sns:us-east-1:758358555496:ci-zangar-boranbai-2356-alerts:85ab16ac-c5bb-4a9e-9540-275e0d056b3b" -> null
       - owner_id                        = "758358555496" -> null

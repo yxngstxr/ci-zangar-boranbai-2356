@@ -1,0 +1,18 @@
+Teardown check for ci-zangar-boranbai-2356, 2026-12-12T15:59:26Z
+EC2 instances              none
+EBS volumes                none
+EBS snapshots              none
+VPCs                       none
+Elastic IPs                none
+NAT gateways               none
+Load balancers             none
+Auto Scaling groups        none
+Launch templates           none
+ECR repositories           none
+Secrets                    none
+Backup vaults              none
+CloudWatch alarms          none
+Dashboards                 none
+Project log groups         none
+S3 buckets                 ci-zangar-boranbai-2356-tfstate-758358555496
+The only bucket left is the Terraform state bucket (created by infra/bootstrap, kept on purpose).

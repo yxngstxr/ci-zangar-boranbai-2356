@@ -35,8 +35,8 @@ on-demand platform: $15 buys about **86 running hours**. The project was built i
 
 | Source | Value |
 |---|---|
-| Learner Lab spend counter (screenshot) | see report section 13 |
-| Estimate from running hours | hours the stack ran x $0.17 (the stack was up for roughly 35-45 h in total, i.e. $6-8) |
+| Learner Lab spend counter (screenshot in report section 13) | $1.7 of $50 on 2026-12-12 (the counter is updated with a delay) |
+| Cross-check from list prices | hours the stack ran x $0.17 |
 
 The lab counter is the authoritative number; the estimate above is a cross-check.
 

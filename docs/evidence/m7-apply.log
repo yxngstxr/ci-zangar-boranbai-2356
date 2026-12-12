@@ -1561,7 +1561,7 @@ Terraform will perform the following actions:
       + arn                             = (known after apply)
       + confirmation_timeout_in_minutes = 1
       + confirmation_was_authenticated  = (known after apply)
-      + endpoint                        = "zangarboranbai01@gmail.com"
+      + endpoint                        = "<e-mail redacted>"
       + endpoint_auto_confirms          = false
       + filter_policy_scope             = (known after apply)
       + id                              = (known after apply)
