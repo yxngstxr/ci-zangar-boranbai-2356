@@ -600,7 +600,7 @@ and destroyed on demand. The budget alert is not available in the Learner Lab; t
 
 ### Teardown proof
 
-After the demo video was recorded the whole platform was removed with `terraform destroy` on 2026-12-12:
+After the demo video the platform was removed, rebuilt once to verify the last fixes, and removed again with `terraform destroy` on 2026-12-12 (UTC):
 **123 resources destroyed, exit code 0** ([teardown-destroy.log](docs/evidence/teardown-destroy.log)). A read-only check
 ([scripts/teardown-check.ps1](scripts/teardown-check.ps1), output in [teardown-check.txt](docs/evidence/teardown-check.txt))
 then found no instances, volumes, snapshots, VPC, load balancer, registry, secrets, backup vault, alarms or log groups of
