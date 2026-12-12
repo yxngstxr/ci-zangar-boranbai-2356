@@ -1,6 +1,6 @@
 # Failback after the drill: old primary 10.18.20.10 rejoins as a GTID replica of 10.18.21.10,
 # then a planned switchover returns the original topology (primary in us-east-1a)
-16:59:36Z rejoin 10.18.20.10 (i-09988aed4c5237628) as a replica of 10.18.21.10
+11:36:01Z rejoin 10.18.20.10 (i-049a0756345515265) as a replica of 10.18.21.10
                   Source_Host: 10.18.21.10
            Replica_IO_Running: Yes
           Replica_SQL_Running: Yes
@@ -9,33 +9,32 @@
                 Last_IO_Error: 
                Last_SQL_Error: 
 	
-16:59:53Z rejoin done
-== item written after the failover (id=3) is now on 10.18.20.10:
+11:36:17Z rejoin done
+== item written after the failover (id=8036) is now on 10.18.20.10:
 id	title
-1	Almaty Open 2026
-2	Failover marker
-3	Written after failover
+8036	Written after failover
+8035	Failover marker
+8034	k6 match 2-1879
 	
-== 17:00:16Z planned switchover: stop writes on 10.18.21.10, then promote 10.18.20.10
-d6351914-f56c-11f1-b999-0efff88ba887:1,\nd91c7bb3-f56c-11f1-99dd-0affd8d9b5a7:1-20
+== 11:36:27Z planned switchover: stop writes on 10.18.21.10, then promote 10.18.20.10
+gtid_executed on 10.18.21.10: 6524d5f7-f60a-11f1-8832-0affeb9477eb:1-8053,65bfbc59-f60a-11f1-a305-0effc77e0d59:1
+0 (caught up)
 	
-d6351914-f56c-11f1-b999-0efff88ba887:1,\nd91c7bb3-f56c-11f1-99dd-0affd8d9b5a7:1-20
+11:36:52Z promote 10.18.20.10 (i-049a0756345515265): stop replication, allow writes
+read_only=0 super_read_only=0 gtid_executed=6524d5f7-f60a-11f1-8832-0affeb9477eb:1-8053,\n65bfbc59-f60a-11f1-a305-0effc77e0d59:1
 	
-17:00:44Z promote 10.18.20.10 (i-09988aed4c5237628): stop replication, allow writes
-read_only=0 super_read_only=0 gtid_executed=d6351914-f56c-11f1-b999-0efff88ba887:1,\nd91c7bb3-f56c-11f1-99dd-0affd8d9b5a7:1-20
-	
-17:00:55Z point the app at 10.18.20.10 and restart the pods
+11:37:03Z point the app at 10.18.20.10 and restart the pods
 configmap/app-config patched
 deployment.apps/app restarted
 Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have been updated...
 Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have been updated...
-Waiting for deployment "app" rollout to finish: 2 old replicas are pending termination...
+Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have been updated...
 Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
 Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
 deployment "app" successfully rolled out
 	
-17:01:20Z promote done
-17:01:23Z rejoin 10.18.21.10 (i-09552952ba09bab0c) as a replica of 10.18.20.10
+11:37:26Z promote done
+11:37:29Z rejoin 10.18.21.10 (i-0ea26ddf94e0e7074) as a replica of 10.18.20.10
                   Source_Host: 10.18.20.10
            Replica_IO_Running: Yes
           Replica_SQL_Running: Yes
@@ -44,13 +43,15 @@ deployment "app" successfully rolled out
                 Last_IO_Error: 
                Last_SQL_Error: 
 	
-17:01:39Z rejoin done
-== 17:01:39Z final state
+11:37:44Z rejoin done
+== 11:37:44Z final state
 /readyz: {"ready":true,"checks":{"db":true,"storage":true}}
-POST /api/items: {"title":"Written after failback","description":"lands on 10.18.20.10","id":4,"created_at":"2026-12-11T17:01:41.805676","attachment_name":null}
+POST /api/items: {"title":"Written after failback","description":"lands on 10.18.20.10","id":8037,"created_at":"2026-12-12T11:37:45.730712","attachment_name":null}
 id	title
-1	Almaty Open 2026
-2	Failover marker
-3	Written after failover
-4	Written after failback
+8037	Written after failback
+8036	Written after failover
+8035	Failover marker
+8034	k6 match 2-1879
+primary_read_only
+0
 	

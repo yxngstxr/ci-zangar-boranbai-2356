@@ -60,7 +60,7 @@ $steps = @(
       ''
       Get-Content docs\evidence\m3-password-policy.txt -TotalCount 20 }),
   @('s07-restore', 'Restore test from the S3 dump (1 s)', { Get-Content docs\evidence\m3-restore-test.txt }),
-  @('s07-failover', 'Failover drill (56 s downtime, 0 rows lost)', { Get-Content docs\evidence\m3-failover-drill.txt }),
+  @('s07-failover', 'Failover drill (64 s downtime, 0 rows lost)', { Get-Content docs\evidence\m3-failover-drill.txt }),
   @('s09-ecr-scan', 'Images in ECR (immutable git-SHA tags) and tag immutability', {
       aws ecr describe-repositories --repository-names "$p/app" --query 'repositories[0].[repositoryName,imageTagMutability,imageScanningConfiguration.scanOnPush]' --output table
       aws ecr describe-images --repository-name "$p/app" --query 'sort_by(imageDetails,&imagePushedAt)[?imageTags!=`null`].[imageTags[0],imagePushedAt]' --output table

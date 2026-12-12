@@ -1,29 +1,23 @@
-# Self-healing 1/2: delete an app pod -> the Deployment recreates it (15:58:23Z)
-pod "app-69cbf788c6-8trwx" deleted
-NAME                   READY   STATUS    RESTARTS   AGE    IP           NODE                           NOMINATED NODE   READINESS GATES
-app-69cbf788c6-nbxkx   1/1     Running   0          13s    10.42.1.10   ip-10-18-10-209.ec2.internal   <none>           <none>
-app-69cbf788c6-pf2xf   1/1     Running   0          5m8s   10.42.3.7    ip-10-18-11-19.ec2.internal    <none>           <none>
-	
-# Self-healing 2/2: terminate agent VM i-05409df613d81fba3 (us-east-1a) at 15:58:48Z -> the ASG launches a replacement
-shutting-down
-# ASG replaced the terminated VM (15:59:32Z):
-2026-12-11T15:37:58.720000+00:00	Successful	Launching a new EC2 instance: i-053818e8371288a78
-2026-12-11T15:37:58.639000+00:00	Successful	Launching a new EC2 instance: i-05409df613d81fba3
-NAME                           STATUS     ROLES                  AGE   VERSION        ZONE
-ip-10-18-10-10.ec2.internal    Ready      control-plane,master   19m   v1.33.6+k3s1   us-east-1a
-ip-10-18-10-209.ec2.internal   NotReady   <none>                 19m   v1.33.6+k3s1   us-east-1a
-ip-10-18-11-19.ec2.internal    Ready      <none>                 19m   v1.33.6+k3s1   us-east-1b
-	
-# --- ASG activity and cluster after replacement (16:01:42Z):
-2026-12-11T15:59:55.056000+00:00	WaitingForInstanceWarmup	Launching a new EC2 instance: i-022e2ff401d804f3b	At 2026-12-11T15:59:53Z an instance was launched in response to an unhealthy instance needing to be replaced.
-2026-12-11T15:59:53.230000+00:00	Successful	Terminating EC2 instance: i-05409df613d81fba3	At 2026-12-11T15:59:53Z an instance was taken out of service in response to an EC2 health check indicating it has been terminated or stopped.
-None
-node "ip-10-18-10-209.ec2.internal" deleted
-NAME                           STATUS   ROLES                  AGE   VERSION        ZONE
-ip-10-18-10-10.ec2.internal    Ready    control-plane,master   22m   v1.33.6+k3s1   us-east-1a
-ip-10-18-10-113.ec2.internal   Ready    <none>                 17s   v1.33.6+k3s1   us-east-1a
-ip-10-18-11-19.ec2.internal    Ready    <none>                 21m   v1.33.6+k3s1   us-east-1b
-NAME                   READY   STATUS    RESTARTS   AGE     IP           NODE                           NOMINATED NODE   READINESS GATES
-app-69cbf788c6-nbxkx   1/1     Running   0          3m22s   10.42.1.10   ip-10-18-10-209.ec2.internal   <none>           <none>
-app-69cbf788c6-pf2xf   1/1     Running   0          8m17s   10.42.3.7    ip-10-18-11-19.ec2.internal    <none>           <none>
-	
+# Self-healing, run on the rebuilt stack (2026-12-12, all times UTC)
+
+## 1/2  Terminate an agent VM (us-east-1a): the ASG launches a replacement, k3s re-joins, pods are rescheduled
+11:29:00Z aws ec2 terminate-instances i-017b38e9e8c2e2f71 (k3s agent, us-east-1a)  -> shutting-down
+11:30:26Z ASG: "Terminating EC2 instance i-017b38e9e8c2e2f71 - taken out of service in response to an EC2 health check"
+11:30:28Z ASG: "Launching a new EC2 instance: i-0dbcc185c811a3b73 - launched in response to an unhealthy instance needing to be replaced"
+11:32:22Z cluster after ~3 min: new node ip-10-18-10-135 Ready (age 11 s); old node ip-10-18-10-73 NotReady (kept as a stale object)
+          the pod that was on the dead node was recreated on the surviving node within ~2 min (tolerationSeconds 30)
+          app-6f6cf64444-dmkwq  1/1 Running  ip-10-18-11-167 (us-east-1b); old pod app-6f6cf64444-mcvg5 Terminating on the dead node
+11:32:44Z kubectl delete node ip-10-18-10-73.ec2.internal  (k3s without a cloud controller keeps dead Node objects)
+          end-to-end: VM terminated -> replacement node Ready = ~3 min 10 s, no manual step except the stale-node cleanup
+
+## 2/2  Delete an app pod: the Deployment recreates it
+11:32:58Z kubectl delete pod app-6f6cf64444-dmkwq
+11:33:23Z (+25 s) result:
+NAME                                 READY   STATUS    RESTARTS   AGE   IP          NODE
+app-6f6cf64444-d2cpk                 1/1     Running   0          37s   10.42.7.3   ip-10-18-10-135.ec2.internal   (us-east-1a)
+app-6f6cf64444-fb9pd                 1/1     Running   0          15m   10.42.5.5   ip-10-18-11-167.ec2.internal   (us-east-1b)
+metrics-publisher-5654875d8f-drxtj   1/1     Running   0          4s    10.42.7.5   ip-10-18-10-135.ec2.internal
+
+## Final state
+nodes: ip-10-18-10-10 (server, 1a), ip-10-18-10-135 (agent, 1a), ip-10-18-11-167 (agent, 1b), all Ready
+pods spread over both zones; /readyz via the ALB: {"ready":true,"checks":{"db":true,"storage":true}}

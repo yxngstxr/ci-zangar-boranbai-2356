@@ -1,17 +1,19 @@
-# MySQL failover drill: primary 10.18.20.10 (us-east-1a) fails, replica 10.18.21.10 (us-east-1b) is promoted
+# MySQL failover drill on the rebuilt stack: primary 10.18.20.10 (us-east-1a) fails, replica 10.18.21.10 (us-east-1b) is promoted
 # targets: RTO 4 h, RPO 1 h
-== before: marker item id=2 written via the app at 16:51:33Z, already on the replica (lag 0)
-== 16:51:54Z FAILURE: stop mysqld on the primary (i-09988aed4c5237628)
+== before: marker item written via the app at 11:34:15Z
+{"title":"Failover marker","description":"written to the primary right before the failure","id":8035,"created_at":"2026-12-12T11:34:15.389457","attachment_name":null}
+replica sees it (lag): 1         Seconds_Behind_Source: 0 	 
+== 11:34:30Z FAILURE: stop mysqld on the primary (i-049a0756345515265)
 inactive
 	
-16:52:22Z app /readyz: 
-16:52:26Z promote 10.18.21.10 (i-09552952ba09bab0c): stop replication, allow writes
-read_only=0 super_read_only=0 gtid_executed=d91c7bb3-f56c-11f1-99dd-0affd8d9b5a7:1-20
+
+11:34:53Z app /readyz: no available server
+11:34:57Z promote 10.18.21.10 (i-0ea26ddf94e0e7074): stop replication, allow writes
+read_only=0 super_read_only=0 gtid_executed=6524d5f7-f60a-11f1-8832-0affeb9477eb:1-8053
 	
-16:52:37Z point the app at 10.18.21.10 and restart the pods
+11:35:09Z point the app at 10.18.21.10 and restart the pods
 configmap/app-config patched
 deployment.apps/app restarted
-Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have been updated...
 Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have been updated...
 Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have been updated...
 Waiting for deployment "app" rollout to finish: 1 out of 2 new replicas have been updated...
@@ -20,25 +22,13 @@ Waiting for deployment "app" rollout to finish: 1 old replicas are pending termi
 Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
 deployment "app" successfully rolled out
 	
-16:53:01Z promote done
-== 16:59:04Z after promotion (pods on the new DB_URL)
+11:35:34Z promote done
+== 11:35:34Z after promotion (pods on the new DB_URL)
 /readyz: {"ready":true,"checks":{"db":true,"storage":true}}
-GET /api/items: [{"title":"Almaty Open 2026","description":"Football, 16 teams, Central Stadium","id":1,"created_at":"2026-12-11T15:45:13","attachment_name":"bracket.txt"},{"title":"Failover marker","description":"written to the primary right before the failure","id":2,"created_at":"2026-12-11T16:51:33","attachment_name":null}]
-POST /api/items: {"title":"Written after failover","description":"lands on 10.18.21.10","id":3,"created_at":"2026-12-11T16:59:12.257683","attachment_name":null}
-new primary 10.18.21.10:
+POST /api/items: {"title":"Written after failover","description":"lands on 10.18.21.10","id":8036,"created_at":"2026-12-12T11:35:35.819006","attachment_name":null}
+new primary 10.18.21.10 (last rows):
 id	title	created_at
-1	Almaty Open 2026	2026-12-11 15:45:13
-2	Failover marker	2026-12-11 16:51:33
-3	Written after failover	2026-12-11 16:59:12
-@@hostname	@@read_only
-ip-10-18-21-10.ec2.internal	0
+8036	Written after failover	2026-12-12 11:35:36
+8035	Failover marker	2026-12-12 11:34:15
+8034	k6 match 2-1879	2026-12-12 09:18:47
 	
-== ALB probe of /readyz every 2 s during the drill (count, first time, HTTP code):
-      1 16:51:54Z 200
-      2 16:51:56Z 503
-      1 16:52:02Z 000
-     15 16:52:07Z 503
-      4 16:52:52Z 200
-== RTO measured: 56 s of app downtime (first 503 at 16:51:56Z, /readyz 200 again at 16:52:52Z; target 4 h)
-== RPO measured: 0 rows lost - marker item id=2 written before the failure is on the new primary (target 1 h)
-   (async replication: worst case is the replica lag at the moment of failure, 0 s here; S3 dumps bound it to 1 h)
