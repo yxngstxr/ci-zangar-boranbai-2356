@@ -1,0 +1,61 @@
+# Alarm drill 2/2: database outage. mysqld stopped on the primary (10.18.20.10) for 5 min while ~4 requests/s hit /api/items
+# targets: alb-5xx (>10/min), unhealthy-targets, db-unreachable-from-app, mysql-replication-lag
+06:48:12Z before: alb-5xx=OK cpu-high=OK db-unreachable-from-app=OK mysql-replication-lag=OK p95-latency=OK unhealthy-targets=OK 
+06:48:14Z FAILURE: systemctl stop mysqld on the primary
+inactive
+06:49:35Z minute 1: HTTP codes so far:      15 503 
+06:49:35Z   alarms: alb-5xx=OK cpu-high=OK db-unreachable-from-app=OK mysql-replication-lag=OK p95-latency=OK unhealthy-targets=OK 
+06:50:39Z minute 2: HTTP codes so far:      30 503 
+06:50:39Z   alarms: alb-5xx=OK cpu-high=OK db-unreachable-from-app=ALARM mysql-replication-lag=OK p95-latency=OK unhealthy-targets=OK 
+06:51:42Z minute 3: HTTP codes so far:      45 503 
+06:51:42Z   alarms: alb-5xx=ALARM cpu-high=OK db-unreachable-from-app=ALARM mysql-replication-lag=OK p95-latency=OK unhealthy-targets=OK 
+06:52:46Z minute 4: HTTP codes so far:      60 503 
+06:52:46Z   alarms: alb-5xx=ALARM cpu-high=OK db-unreachable-from-app=ALARM mysql-replication-lag=ALARM p95-latency=OK unhealthy-targets=ALARM 
+06:53:49Z minute 5: HTTP codes so far:      75 503 
+06:53:49Z   alarms: alb-5xx=ALARM cpu-high=OK db-unreachable-from-app=ALARM mysql-replication-lag=ALARM p95-latency=OK unhealthy-targets=ALARM 
+06:53:52Z RECOVERY: systemctl start mysqld
+active
+06:54:02Z readyz: {"ready":true,"checks":{"db":true,"storage":true}}
+           Replica_IO_Running: Connecting
+          Replica_SQL_Running: Yes
+        Seconds_Behind_Source: NULL
+                Last_IO_Error: Error reconnecting to source 'repl@10.18.20.10:3306'. This was attempt 6/10, with a delay of 60 seconds between attempts. Message: Can't connect to MySQL server on '10.18.20.10:3306' (111)
+	
+06:54:13Z alarms: alb-5xx=ALARM cpu-high=OK db-unreachable-from-app=ALARM mysql-replication-lag=ALARM p95-latency=OK unhealthy-targets=ALARM 
+06:54:46Z alarms: alb-5xx=ALARM cpu-high=OK db-unreachable-from-app=ALARM mysql-replication-lag=ALARM p95-latency=OK unhealthy-targets=ALARM 
+06:55:18Z alarms: alb-5xx=ALARM cpu-high=OK db-unreachable-from-app=ALARM mysql-replication-lag=ALARM p95-latency=OK unhealthy-targets=ALARM 
+06:55:50Z alarms: alb-5xx=ALARM cpu-high=OK db-unreachable-from-app=OK mysql-replication-lag=ALARM p95-latency=OK unhealthy-targets=ALARM 
+06:56:22Z alarms: alb-5xx=ALARM cpu-high=OK db-unreachable-from-app=OK mysql-replication-lag=ALARM p95-latency=OK unhealthy-targets=ALARM 
+06:56:54Z alarms: alb-5xx=ALARM cpu-high=OK db-unreachable-from-app=OK mysql-replication-lag=OK p95-latency=OK unhealthy-targets=ALARM 
+06:57:27Z alarms: alb-5xx=ALARM cpu-high=OK db-unreachable-from-app=OK mysql-replication-lag=OK p95-latency=OK unhealthy-targets=ALARM 
+06:57:59Z alarms: alb-5xx=ALARM cpu-high=OK db-unreachable-from-app=OK mysql-replication-lag=OK p95-latency=OK unhealthy-targets=OK 
+06:58:31Z alarms: alb-5xx=ALARM cpu-high=OK db-unreachable-from-app=OK mysql-replication-lag=OK p95-latency=OK unhealthy-targets=OK 
+06:59:03Z alarms: alb-5xx=ALARM cpu-high=OK db-unreachable-from-app=OK mysql-replication-lag=OK p95-latency=OK unhealthy-targets=OK 
+06:59:35Z alarms: alb-5xx=ALARM cpu-high=OK db-unreachable-from-app=OK mysql-replication-lag=OK p95-latency=OK unhealthy-targets=OK 
+07:00:08Z alarms: alb-5xx=ALARM cpu-high=OK db-unreachable-from-app=OK mysql-replication-lag=OK p95-latency=OK unhealthy-targets=OK 
+07:00:40Z alarms: alb-5xx=ALARM cpu-high=OK db-unreachable-from-app=OK mysql-replication-lag=OK p95-latency=OK unhealthy-targets=OK 
+07:01:12Z alarms: alb-5xx=ALARM cpu-high=OK db-unreachable-from-app=OK mysql-replication-lag=OK p95-latency=OK unhealthy-targets=OK 
+07:01:44Z alarms: alb-5xx=ALARM cpu-high=OK db-unreachable-from-app=OK mysql-replication-lag=OK p95-latency=OK unhealthy-targets=OK 
+07:02:17Z alarms: alb-5xx=ALARM cpu-high=OK db-unreachable-from-app=OK mysql-replication-lag=OK p95-latency=OK unhealthy-targets=OK 
+07:02:49Z alarms: alb-5xx=OK cpu-high=OK db-unreachable-from-app=OK mysql-replication-lag=OK p95-latency=OK unhealthy-targets=OK 
+
+## alarm state history during the drill (local time UTC+5)
+- alb-5xx
+    2026-12-12T12:02:38.977000+05:00	Alarm updated from ALARM to OK
+    2026-12-12T11:51:38.978000+05:00	Alarm updated from OK to ALARM
+    2026-12-12T00:06:38.981000+05:00	Alarm updated from INSUFFICIENT_DATA to OK
+- unhealthy-targets
+    2026-12-12T11:57:29.785000+05:00	Alarm updated from ALARM to OK
+    2026-12-12T11:52:29.786000+05:00	Alarm updated from OK to ALARM
+    2026-12-12T11:43:29.786000+05:00	Alarm updated from ALARM to OK
+    2026-12-12T11:41:29.787000+05:00	Alarm updated from OK to ALARM
+- db-unreachable-from-app
+    2026-12-12T11:55:35.669000+05:00	Alarm updated from ALARM to OK
+    2026-12-12T11:50:35.670000+05:00	Alarm updated from OK to ALARM
+    2026-12-12T00:06:35.670000+05:00	Alarm updated from INSUFFICIENT_DATA to OK
+- mysql-replication-lag
+    2026-12-12T11:56:42.040000+05:00	Alarm updated from ALARM to OK
+    2026-12-12T11:52:42.046000+05:00	Alarm updated from OK to ALARM
+    2026-12-12T11:35:42.042000+05:00	Alarm updated from ALARM to OK
+    2026-12-12T03:14:42.042000+05:00	Alarm updated from OK to ALARM
+# done 07:02:57Z
