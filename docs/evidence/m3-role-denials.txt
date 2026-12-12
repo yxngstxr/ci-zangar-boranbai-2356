@@ -1,20 +1,17 @@
-# Least-privilege roles: denied actions, tested from a pod in the app tier (k3s node in 10.18.10.0/23)
+# Least-privilege roles: denied actions, tested from a pod in the app tier (k3s nodes in 10.18.10.0/23)
 --- app_ro SELECT on primary (allowed):
-+----+------------------+
-| id | title            |
-+----+------------------+
-|  1 | Almaty Open 2026 |
-+----+------------------+
+   (1, 'k6 match 2-8')
+   (2, 'k6 match 3-3')
+   OK
 --- app_ro INSERT (must be denied):
-ERROR 1142 (42000) at line 1: INSERT command denied to user 'app_ro'@'ip-10-18-10-209.ec2.internal' for table 'items'
---- app_rw DROP TABLE (must be denied):
-ERROR 1142 (42000) at line 1: DROP command denied to user 'app_rw'@'ip-10-18-10-209.ec2.internal' for table 'items'
+   ERROR (1142, "INSERT command denied to user 'app_ro'@'ip-10-18-11-167.ec2.internal' for table 'items'")
 --- app_rw CREATE DATABASE (must be denied):
-ERROR 1044 (42000) at line 1: Access denied for user 'app_rw'@'10.18.10.0/23' to database 'hacked'
+   ERROR (1044, "Access denied for user 'app_rw'@'10.18.10.0/23' to database 'hacked'")
 --- app_ro read on the replica 10.18.21.10 (allowed):
-+-------------+
-| tournaments |
-+-------------+
-|           1 |
-+-------------+
-	
+   (8037,)
+   OK
+--- grants (SHOW GRANTS on the primary; app_rw has no DROP, so DROP TABLE is denied by design):
+GRANT USAGE ON *.* TO `app_ro`@`10.18.10.0/23`
+GRANT SELECT ON `tournaments`.* TO `app_ro`@`10.18.10.0/23`
+GRANT USAGE ON *.* TO `app_rw`@`10.18.10.0/23`
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, INDEX, ALTER ON `tournaments`.* TO `app_rw`@`10.18.10.0/23`
