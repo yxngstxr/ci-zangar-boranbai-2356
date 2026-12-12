@@ -53,7 +53,7 @@ Runs (green, blocked by gitleaks, rollback): [m5-pipeline-runs.txt](docs/evidenc
 | Drill | How | Result | Evidence |
 |---|---|---|---|
 | Restore from backup | latest hourly mysqldump from S3 → new database, row counts + `CHECKSUM TABLE` | 1 s, data identical | [m3-restore-test.txt](docs/evidence/m3-restore-test.txt) |
-| Primary failure | `systemctl stop mysqld` on 10.18.20.10, `scripts/db-failover.sh promote 10.18.21.10` | app down 56 s, 0 rows lost | [m3-failover-drill.txt](docs/evidence/m3-failover-drill.txt) |
+| Primary failure | `systemctl stop mysqld` on 10.18.20.10, `scripts/db-failover.sh promote 10.18.21.10` | app down 64 s, 0 rows lost | [m3-failover-drill.txt](docs/evidence/m3-failover-drill.txt) |
 | Failback | `db-failover.sh rejoin` old primary as GTID replica, planned switchover back | 0 rows lost | [m3-failback.txt](docs/evidence/m3-failback.txt) |
 | Closed ports | `mysqlx=OFF`; ClickHouse mysql/postgresql/interserver ports removed | only 3306 / 8123, 9000 listen | [m3-open-ports-after.txt](docs/evidence/m3-open-ports-after.txt) |
 
