@@ -1,0 +1,66 @@
+# Node scaling (ASG target tracking, average CPU target 50 %): CPU burn on the agents for 10 min from 07:03:48Z, then idle
+# time(UTC)  ASG desired/in-service   avg agent CPU (1-min, may lag 1-2 min)
+07:03:52  asg=2/2  cpu=1.817%
+07:04:52  asg=2/2  cpu=8.604%
+07:05:51  asg=2/2  cpu=17.20%
+07:06:51  asg=2/2  cpu=99.90%
+07:07:50  asg=2/2  cpu=99.94%
+07:08:50  asg=2/2  cpu=99.92%
+07:09:49  asg=4/4  cpu=99.92%
+07:10:48  asg=4/4  cpu=99.93%
+07:11:47  asg=4/4  cpu=99.62%
+07:12:47  asg=4/4  cpu=99.54%
+07:13:46  asg=4/4  cpu=99.54%
+07:14:45  asg=4/4  cpu=83.67%
+07:15:45  asg=4/4  cpu=70.43%
+07:16:44  asg=4/4  cpu=1.604%
+07:17:43  asg=4/4  cpu=1.604%
+07:18:43  asg=4/4  cpu=1.600%
+07:19:42  asg=4/4  cpu=1.585%
+07:20:41  asg=4/4  cpu=1.579%
+07:21:41  asg=4/4  cpu=1.596%
+07:22:40  asg=4/4  cpu=1.576%
+07:23:39  asg=4/4  cpu=1.599%
+07:24:39  asg=4/4  cpu=1.609%
+07:25:38  asg=4/4  cpu=1.611%
+07:26:37  asg=4/4  cpu=1.583%
+07:27:37  asg=4/4  cpu=1.740%
+07:28:36  asg=4/4  cpu=1.684%
+07:29:35  asg=4/4  cpu=1.661%
+07:30:35  asg=4/4  cpu=1.666%
+07:31:34  asg=4/4  cpu=1.588%
+07:32:33  asg=4/4  cpu=1.571%
+07:33:33  asg=4/4  cpu=1.583%
+07:34:32  asg=3/4  cpu=1.581%
+07:35:31  asg=3/3  cpu=1.589%
+07:36:30  asg=3/3  cpu=1.633%
+07:37:30  asg=2/2  cpu=1.675%
+07:38:29  asg=2/2  cpu=1.704%
+07:39:28  asg=2/2  cpu=1.730%
+07:40:28  asg=2/2  cpu=1.741%
+07:41:27  asg=2/2  cpu=1.794%
+07:42:26  asg=2/2  cpu=1.785%
+07:43:26  asg=2/2  cpu=1.785%
+07:44:25  asg=2/2  cpu=1.779%
+07:45:24  asg=2/2  cpu=1.788%
+07:46:23  asg=2/2  cpu=1.851%
+07:47:22  asg=2/2  cpu=1.775%
+07:48:22  asg=2/2  cpu=1.785%
+07:49:21  asg=2/2  cpu=1.795%
+07:50:20  asg=2/2  cpu=1.782%
+07:51:20  asg=2/2  cpu=1.772%
+07:52:19  asg=2/2  cpu=1.803%
+07:53:18  asg=2/2  cpu=1.785%
+07:54:18  asg=2/2  cpu=1.785%
+07:55:17  asg=2/2  cpu=1.798%
+07:56:16  asg=2/2  cpu=1.707%
+07:57:15  asg=2/2  cpu=1.756%
+# scaling activities caused by the policy:
+2026-12-12T07:36:44.972000+00:00	Terminating EC2 instance: i-0e33a6cd3f26e493a	At 2026-12-12T07:36:37Z a monitor alarm TargetTracking-ci-zangar-boranbai-2356-asg-k3s-agents-AlarmLow-f4e9b366-c13e-47cc-8676-4bbf8da0215c in state ALARM triggered policy ci-zangar-boranbai-2356-asg-cpu-target changing t
+2026-12-12T07:34:37.418000+00:00	Terminating EC2 instance: i-0a439d667eaa0731a	At 2026-12-12T07:34:28Z a monitor alarm TargetTracking-ci-zangar-boranbai-2356-asg-k3s-agents-AlarmLow-f4e9b366-c13e-47cc-8676-4bbf8da0215c in state ALARM triggered policy ci-zangar-boranbai-2356-asg-cpu-target changing t
+2026-12-12T07:09:17.422000+00:00	Launching a new EC2 instance: i-0e33a6cd3f26e493a	At 2026-12-12T07:09:10Z a monitor alarm TargetTracking-ci-zangar-boranbai-2356-asg-k3s-agents-AlarmHigh-04f7aa52-730e-4e1b-8a69-ae9190d22649 in state ALARM triggered policy ci-zangar-boranbai-2356-asg-cpu-target chang
+2026-12-12T07:09:17.398000+00:00	Launching a new EC2 instance: i-0a439d667eaa0731a	At 2026-12-12T07:09:10Z a monitor alarm TargetTracking-ci-zangar-boranbai-2356-asg-k3s-agents-AlarmHigh-04f7aa52-730e-4e1b-8a69-ae9190d22649 in state ALARM triggered policy ci-zangar-boranbai-2356-asg-cpu-target chang
+2026-12-12T06:36:29.262000+00:00	Launching a new EC2 instance: i-0dce752ec69ea1d2f	At 2026-12-12T06:36:27Z an instance was started in response to a difference between desired and actual capacity, increasing the capacity from 0 to 2.
+2026-12-12T06:36:29.149000+00:00	Launching a new EC2 instance: i-0d05238512ddc726d	At 2026-12-12T06:36:27Z an instance was started in response to a difference between desired and actual capacity, increasing the capacity from 0 to 2.
+None
+# done 07:58:13
