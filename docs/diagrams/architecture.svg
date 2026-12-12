@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 800" font-family="Segoe UI, Arial, sans-serif" font-size="12">
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#374151"/></marker>
+  </defs>
+  <rect width="1400" height="800" fill="#ffffff"/>
+  <text x="20" y="26" font-size="17" font-weight="bold">ci-zangar-boranbai-2356 - Sports tournaments platform (AWS us-east-1, VPC 10.18.0.0/16)</text>
+
+  <!-- internet + CI -->
+  <rect x="20" y="45" width="130" height="50" rx="6" fill="#e5e7eb" stroke="#6b7280"/><text x="85" y="75" text-anchor="middle">Users (HTTPS)</text>
+  <rect x="20" y="640" width="190" height="130" rx="6" fill="#fef3c7" stroke="#b45309"/>
+  <text x="115" y="660" text-anchor="middle" font-weight="bold">GitHub Actions CI/CD</text>
+  <text x="30" y="680">test - gitleaks - Trivy iac</text><text x="30" y="696">build + Trivy image - push</text><text x="30" y="712">deploy via SSM + smoke</text><text x="30" y="728">auto rollback on failure</text><text x="30" y="750" font-size="11">session creds in GitHub Secrets</text>
+
+<g transform="translate(200,0)">
+  <!-- VPC -->
+  <rect x="170" y="45" width="1010" height="740" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+  <text x="182" y="64" font-weight="bold">VPC 10.18.0.0/16</text>
+
+  <!-- AZ columns -->
+  <rect x="190" y="75" width="470" height="695" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-dasharray="6 4"/><text x="200" y="93" font-weight="bold" fill="#1d4ed8">us-east-1a</text>
+  <rect x="680" y="75" width="470" height="695" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-dasharray="6 4"/><text x="690" y="93" font-weight="bold" fill="#1d4ed8">us-east-1b</text>
+
+  <!-- public -->
+  <rect x="205" y="105" width="440" height="95" rx="6" fill="#dcfce7" stroke="#16a34a"/><text x="215" y="123" font-weight="bold">public 10.18.0.0/24 -> IGW</text>
+  <rect x="225" y="135" width="200" height="50" rx="5" fill="#fff" stroke="#16a34a"/><text x="325" y="157" text-anchor="middle">ALB node</text><text x="325" y="173" text-anchor="middle" font-size="11">443 TLS 1.3 / 80 redirect</text>
+  <rect x="440" y="135" width="190" height="50" rx="5" fill="#fff" stroke="#16a34a"/><text x="535" y="157" text-anchor="middle">NAT instance t3.nano</text><text x="535" y="173" text-anchor="middle" font-size="11">single, ADR 0001</text>
+  <rect x="695" y="105" width="440" height="95" rx="6" fill="#dcfce7" stroke="#16a34a"/><text x="705" y="123" font-weight="bold">public 10.18.1.0/24 -> IGW</text>
+  <rect x="715" y="135" width="200" height="50" rx="5" fill="#fff" stroke="#16a34a"/><text x="815" y="157" text-anchor="middle">ALB node</text><text x="815" y="173" text-anchor="middle" font-size="11">health check /readyz</text>
+
+  <!-- app -->
+  <rect x="205" y="225" width="440" height="215" rx="6" fill="#ffedd5" stroke="#ea580c"/><text x="215" y="243" font-weight="bold">app 10.18.10.0/24 -> NAT (private)</text>
+  <rect x="225" y="255" width="190" height="60" rx="5" fill="#fff" stroke="#ea580c"/><text x="320" y="275" text-anchor="middle">k3s server t3.small</text><text x="320" y="291" text-anchor="middle" font-size="11">control plane + SSM</text>
+  <rect x="430" y="255" width="200" height="60" rx="5" fill="#fff" stroke="#ea580c"/><text x="530" y="275" text-anchor="middle">k3s agent (ASG 2-4)</text><text x="530" y="291" text-anchor="middle" font-size="11">:30080 NodePort from ALB</text>
+  <rect x="225" y="330" width="405" height="95" rx="5" fill="#fff" stroke="#ea580c"/>
+  <text x="235" y="348" font-size="11">Pods: app (FastAPI, HPA 50%, 2-8) - Traefik</text><text x="235" y="364" font-size="11">metrics-publisher - Fluent Bit (DaemonSet)</text><text x="235" y="380" font-size="11">spread by zone (topologySpread), PDB</text><text x="235" y="396" font-size="11">non-root, read-only rootfs, probes /healthz /readyz</text>
+  <rect x="695" y="225" width="440" height="215" rx="6" fill="#ffedd5" stroke="#ea580c"/><text x="705" y="243" font-weight="bold">app 10.18.11.0/24 -> NAT (private)</text>
+  <rect x="715" y="255" width="200" height="60" rx="5" fill="#fff" stroke="#ea580c"/><text x="815" y="275" text-anchor="middle">k3s agent (ASG 2-4)</text><text x="815" y="291" text-anchor="middle" font-size="11">:30080 NodePort from ALB</text>
+  <rect x="715" y="330" width="405" height="95" rx="5" fill="#fff" stroke="#ea580c"/><text x="725" y="352" font-size="11">Pods: app replicas, Traefik, Fluent Bit,</text><text x="725" y="368" font-size="11">metrics-publisher (rescheduled here if 1a fails)</text>
+
+  <!-- db -->
+  <rect x="205" y="465" width="440" height="165" rx="6" fill="#fce7f3" stroke="#be185d"/><text x="215" y="483" font-weight="bold">db 10.18.20.0/24 (no public IP, NACL)</text>
+  <rect x="430" y="495" width="200" height="55" rx="5" fill="#fff" stroke="#be185d"/><text x="530" y="516" text-anchor="middle">MySQL 8.4 PRIMARY</text><text x="530" y="532" text-anchor="middle" font-size="11">10.18.20.10, EBS gp3 10 GB enc.</text>
+  <rect x="225" y="495" width="190" height="55" rx="5" fill="#fff" stroke="#be185d"/><text x="320" y="516" text-anchor="middle">ClickHouse t3.small</text><text x="320" y="532" text-anchor="middle" font-size="11">10.18.20.20, events/analytics</text>
+  <text x="225" y="580" font-size="11">3306 only from k3s nodes SG (+ replication SG)</text><text x="225" y="596" font-size="11">hourly mysqldump to S3, AWS Backup EBS snapshots</text><text x="225" y="612" font-size="11">CloudWatch agent: DB error/slow logs</text>
+  <rect x="695" y="465" width="440" height="165" rx="6" fill="#fce7f3" stroke="#be185d"/><text x="705" y="483" font-weight="bold">db 10.18.21.0/24 (no public IP, NACL)</text>
+  <rect x="715" y="495" width="200" height="55" rx="5" fill="#fff" stroke="#be185d"/><text x="815" y="516" text-anchor="middle">MySQL 8.4 REPLICA</text><text x="815" y="532" text-anchor="middle" font-size="11">10.18.21.10, GTID async, read-only</text>
+  <path d="M630,522 L715,522" stroke="#be185d" stroke-width="1.5" marker-end="url(#a)" fill="none" stroke-dasharray="4 3"/><text x="640" y="512" font-size="10" fill="#be185d">replication</text>
+
+  <!-- managed services strip -->
+  <rect x="190" y="650" width="960" height="105" rx="8" fill="#ede9fe" stroke="#7c3aed"/><text x="200" y="668" font-weight="bold">Regional AWS services (outside the subnets)</text>
+  <rect x="215" y="680" width="150" height="62" rx="5" fill="#fff" stroke="#7c3aed"/><text x="290" y="702" text-anchor="middle">S3 files bucket</text><text x="290" y="718" text-anchor="middle" font-size="11">versioned, BPA, AES256</text><text x="290" y="731" text-anchor="middle" font-size="11">presigned URLs, backups/</text>
+  <rect x="380" y="680" width="130" height="62" rx="5" fill="#fff" stroke="#7c3aed"/><text x="445" y="702" text-anchor="middle">ECR</text><text x="445" y="718" text-anchor="middle" font-size="11">immutable SHA tags</text><text x="445" y="731" text-anchor="middle" font-size="11">scan on push</text>
+  <rect x="525" y="680" width="150" height="62" rx="5" fill="#fff" stroke="#7c3aed"/><text x="600" y="702" text-anchor="middle">Secrets Manager</text><text x="600" y="718" text-anchor="middle" font-size="11">app, db, k3s-token</text><text x="600" y="731" text-anchor="middle" font-size="11">read at boot via role</text>
+  <rect x="690" y="680" width="230" height="62" rx="5" fill="#fff" stroke="#7c3aed"/><text x="805" y="702" text-anchor="middle">CloudWatch</text><text x="805" y="718" text-anchor="middle" font-size="11">6 alarms, 2 dashboards, Logs Insights</text><text x="805" y="731" text-anchor="middle" font-size="11">custom metrics CI/App CI/K3s CI/MySQL</text>
+  <rect x="935" y="680" width="95" height="62" rx="5" fill="#fff" stroke="#7c3aed"/><text x="982" y="706" text-anchor="middle">SNS</text><text x="982" y="722" text-anchor="middle" font-size="11">e-mail alerts</text>
+  <rect x="1040" y="680" width="100" height="62" rx="5" fill="#fff" stroke="#7c3aed"/><text x="1090" y="706" text-anchor="middle">S3 tfstate</text><text x="1090" y="722" text-anchor="middle" font-size="11">remote state</text>
+
+</g>
+  <!-- arrows -->
+  <g transform="translate(200,0)">
+  <path d="M325,185 L530,255" stroke="#374151" stroke-width="1.5" marker-end="url(#a)" fill="none"/>
+  <path d="M815,185 L815,255" stroke="#374151" stroke-width="1.5" marker-end="url(#a)" fill="none"/>
+  <path d="M320,425 L320,495" stroke="#374151" stroke-width="1.5" marker-end="url(#a)" fill="none"/>
+  <path d="M630,425 L530,495" stroke="#374151" stroke-width="1.5" marker-end="url(#a)" fill="none"/>
+  </g>
+  <path d="M150,70 L425,150" stroke="#374151" stroke-width="1.5" marker-end="url(#a)" fill="none"/>
+  <path d="M210,700 L390,700" stroke="#b45309" stroke-width="1.5" marker-end="url(#a)" fill="none"/>
+</svg>

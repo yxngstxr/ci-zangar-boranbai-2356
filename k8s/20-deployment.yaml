@@ -34,6 +34,17 @@ spec:
           type: RuntimeDefault
       # Spread replicas over both AZs; tainted/cordoned nodes are not counted, so pods
       # can move to the surviving zone in a zone-failure drill.
+      # Default is 300 s before pods leave a dead node. 30 s moves them to the surviving zone
+      # faster (zone-failure drill, docs/evidence/m7-zone-failure-drill.txt).
+      tolerations:
+        - key: node.kubernetes.io/not-ready
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: 30
+        - key: node.kubernetes.io/unreachable
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: 30
       topologySpreadConstraints:
         - maxSkew: 1
           topologyKey: topology.kubernetes.io/zone

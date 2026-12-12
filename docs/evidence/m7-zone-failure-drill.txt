@@ -103,3 +103,9 @@ requests: 496, non-200: 29 (5.84677 %), first error 08:24:49, last error 08:25:5
 	
 
 ## 08:29:11Z ALB target health
+i-089a1edbfafb187ad	healthy
+i-0dce752ec69ea1d2f	healthy
+
+## 08:29:16Z RESTORE: zone 1a back in the node group
+ASG zones: 1a + 1b
+terminated
