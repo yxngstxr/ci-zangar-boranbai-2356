@@ -13,7 +13,7 @@ screenshot in `docs/screenshots/` (resource prefix `ci-zangar-boranbai-2356` vis
 | Region / zones | us-east-1, zones us-east-1a and us-east-1b |
 | Repository | https://github.com/yxngstxr/ci-zangar-boranbai-2356 (public) |
 | Demo video | (link added at submission; the platform is torn down) |
-| Submission date | 2026-12-__ |
+| Submission date | 2026-12-14 |
 
 Theme: **Sports tournaments** — a FastAPI app to manage tournaments and matches, MySQL for data,
 ClickHouse for analytics, files in S3.
@@ -563,6 +563,10 @@ Full table, estimate for a 24/7 month, and 8 optimizations: [docs/cost.md](docs/
 and destroyed on demand. The budget alert is not available in the Learner Lab; the lab spend counter is shown instead.
 
 
+**AWS Pricing Calculator: $128.05 per month if run 24/7**
+
+![AWS Pricing Calculator estimate](docs/screenshots/s13-pricing-calculator.png)
+
 **Learner Lab spend counter**
 
 ![Learner Lab spend counter](docs/screenshots/s13-lab-spend.png)
@@ -573,9 +577,10 @@ TEARDOWN_RESULT
 
 ## 14. Reflection
 
-**Hardest problem.** TO_FILL_BY_STUDENT (suggestion: the Learner Lab restrictions — no IAM roles/OIDC, session
-credentials that expire, ASG launches failing with `Client.InternalError` while the lab was stopped — and how each was
-worked around: `LabInstanceProfile`, secrets refresh, `set-desired-capacity` + node cleanup).
+**Hardest problem.** The hardest part was the Learner Lab restrictions. Every new session I had to update the secret
+access keys again. Implementing the project itself and understanding the infrastructure and how its parts are connected
+was also difficult. With limited access it was hard to build some things, and because of the restrictions there were many
+errors where parts of the project did not fit together: a version or the logic did not match.
 
 **What I would do differently / next.** Use RDS or a three-node replicated MySQL for the primary, two NAT gateways
 (or VPC endpoints) and a highly available control plane in a real account; replace the stored CI keys by OIDC;
