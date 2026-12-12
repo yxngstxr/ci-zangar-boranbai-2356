@@ -109,3 +109,18 @@ i-0dce752ec69ea1d2f	healthy
 ## 08:29:16Z RESTORE: zone 1a back in the node group
 ASG zones: 1a + 1b
 terminated
+## 08:33:27Z AFTER restore
+ip-10-18-10-10.ec2.internal Ready us-east-1a
+ip-10-18-10-174.ec2.internal Ready us-east-1a
+ip-10-18-11-248.ec2.internal Ready us-east-1b
+
+app-68bd4f7f54-55rl2 1/1 Terminating ip-10-18-10-221.ec2.internal
+app-68bd4f7f54-cmxft 0/1 Terminating ip-10-18-11-187.ec2.internal
+app-845c894cc6-26mcg 1/1 Running ip-10-18-11-248.ec2.internal
+app-845c894cc6-tv2jz 1/1 Running ip-10-18-10-174.ec2.internal
+metrics-publisher-7949ffc46b-jbghj 1/1 Running ip-10-18-10-174.ec2.internal
+traefik-7fb4898d77-8wqcj 1/1 Running 16h
+traefik-7fb4898d77-9hlch 0/1 Pending ip-10-18-11-187.ec2.internal
+traefik-7fb4898d77-tnl4x 1/1 Terminating ip-10-18-10-221.ec2.internal
+	
+# done 08:33:38Z

@@ -156,7 +156,7 @@ deploy script from Secrets Manager (never in git).
 
 **Node / zone failure drills.**
 - Node drain: [m4-node-drain-drill.txt](docs/evidence/m4-node-drain-drill.txt).
-- **Whole zone us-east-1a out** ([m7-zone-failure-drill.txt](docs/evidence/m7-zone-failure-drill.txt)): ZONE_DRILL_RESULT
+- **Whole zone us-east-1a out** ([m7-zone-failure-drill.txt](docs/evidence/m7-zone-failure-drill.txt)): I stopped the agent VM in us-east-1a and removed that zone's subnet from the node group, while a probe on the k3s server called the public ALB every 0.5 s. Result: 496 requests, 29 not HTTP 200 (5.8 %), all within 67 s (08:24:49-08:25:56Z): 502 while the ALB still sent traffic to the dead target, then 3 s timeouts, then 502 until the health check removed it; afterwards every request was 200 on the 1b nodes. The ASG launched a replacement node in 1b within ~90 s. Finding: pods on the dead node stayed in `Running` for the full 4 min watched, because the default `not-ready` toleration is 300 s. Fix applied afterwards: `tolerationSeconds: 30` in [k8s/20-deployment.yaml](k8s/20-deployment.yaml). After restoring both zones (ASG 1a+1b) the cluster returned to 3 Ready nodes and 2 running app pods. Limitation: the k3s server and NAT are single instances in 1a, so a real loss of the whole zone would also take the control plane and egress (ADR 0001/0003).
 
 ## 5. Load balancing and auto scaling
 
