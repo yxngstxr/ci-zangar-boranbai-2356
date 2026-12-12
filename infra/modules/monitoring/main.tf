@@ -31,6 +31,56 @@ resource "aws_cloudwatch_log_group" "app" {
   retention_in_days = var.log_retention_days
 }
 
+# MySQL error + slow-query logs and ClickHouse logs, shipped by the CloudWatch agent on the DB VMs
+resource "aws_cloudwatch_log_group" "db" {
+  name              = "/${var.prefix}/db"
+  retention_in_days = var.log_retention_days
+}
+
+# Saved Logs Insights queries (CloudWatch -> Logs Insights -> Queries -> Saved)
+resource "aws_cloudwatch_query_definition" "trace_request" {
+  name            = "${var.prefix}/follow-one-request-id"
+  log_group_names = [aws_cloudwatch_log_group.app.name]
+  query_string    = <<-EOQ
+    # replace the id with the X-Request-Id response header of the request to follow
+    fields @timestamp, @logStream, method, path, status, duration_ms, msg
+    | filter request_id = "PASTE-REQUEST-ID-HERE"
+    | sort @timestamp asc
+  EOQ
+}
+
+resource "aws_cloudwatch_query_definition" "app_errors" {
+  name            = "${var.prefix}/app-errors-5xx"
+  log_group_names = [aws_cloudwatch_log_group.app.name]
+  query_string    = <<-EOQ
+    fields @timestamp, request_id, method, path, status, duration_ms
+    | filter status >= 500
+    | sort @timestamp desc
+    | limit 50
+  EOQ
+}
+
+resource "aws_cloudwatch_query_definition" "slowest_routes" {
+  name            = "${var.prefix}/slowest-routes"
+  log_group_names = [aws_cloudwatch_log_group.app.name]
+  query_string    = <<-EOQ
+    filter path != "/readyz" and path != "/healthz" and path != "/metrics"
+    | stats count(*) as requests, avg(duration_ms) as avg_ms, pct(duration_ms, 95) as p95_ms by method, path
+    | sort p95_ms desc
+  EOQ
+}
+
+resource "aws_cloudwatch_query_definition" "db_errors" {
+  name            = "${var.prefix}/database-errors"
+  log_group_names = [aws_cloudwatch_log_group.db.name]
+  query_string    = <<-EOQ
+    fields @timestamp, @logStream, @message
+    | filter @message like /(?i)error|warn|fail|denied/
+    | sort @timestamp desc
+    | limit 50
+  EOQ
+}
+
 # ---------------------------------------------------------------- alarms
 # Variant thresholds: CPU 60 %, 5xx 10 per minute.
 resource "aws_cloudwatch_metric_alarm" "cpu_high" {
@@ -226,7 +276,33 @@ resource "aws_cloudwatch_dashboard" "infra" {
         title = "NAT instance: CPU", region = var.region, period = 300, stat = "Average", view = "timeSeries",
         metrics = [for name in ["nat"] :
       ["AWS/EC2", "CPUUtilization", "InstanceId", var.instance_ids[name], { label = name }]] } },
-      { type = "alarm", x = 0, y = 13, width = 24, height = 4, properties = {
+      { type = "metric", x = 0, y = 13, width = local.w, height = local.h, properties = {
+        title = "k3s nodes: memory used (%)", region = var.region, period = 60, stat = "Maximum", view = "timeSeries",
+        metrics = [
+          [local.ns_k3s, "NodeMemoryUtilizationPercentMax", { label = "busiest node" }],
+          [".", "NodeMemoryUtilizationPercentAvg", { label = "average" }],
+          [".", "NodeCpuUtilizationPercentMax", { label = "busiest node CPU (%)" }]
+      ] } },
+      { type = "metric", x = 8, y = 13, width = local.w, height = local.h, properties = {
+        title = "Pod restarts (all app pods, cumulative)", region = var.region, period = 60, stat = "Maximum", view = "timeSeries",
+      metrics = [[local.ns_k3s, "PodRestartsTotal", { label = "restarts" }]] } },
+      { type = "metric", x = 16, y = 13, width = local.w, height = local.h, properties = {
+        title = "MySQL: client connections", region = var.region, period = 60, stat = "Maximum", view = "timeSeries",
+        metrics = [
+          [local.ns_db, "Connections", "Role", "primary", { label = "primary" }],
+          ["...", "replica", { label = "replica" }]
+      ] } },
+      { type = "metric", x = 0, y = 19, width = local.w, height = local.h, properties = {
+        title = "Database data disks: used (%)", region = var.region, period = 60, stat = "Maximum", view = "timeSeries",
+        metrics = [
+          [local.ns_db, "DataDiskUsedPercent", "Role", "primary", { label = "mysql primary" }],
+          ["...", "replica", { label = "mysql replica" }],
+          ["CI/ClickHouse", "DataDiskUsedPercent", { label = "clickhouse" }]
+      ] } },
+      { type = "log", x = 8, y = 19, width = 16, height = local.h, properties = {
+        title = "Latest database log lines (MySQL error log, ClickHouse)", region = var.region, view = "table",
+      query = "SOURCE '${aws_cloudwatch_log_group.db.name}' | fields @timestamp, @logStream, @message | sort @timestamp desc | limit 15" } },
+      { type = "alarm", x = 0, y = 25, width = 24, height = 4, properties = {
         title = "Alarms", alarms = [
           aws_cloudwatch_metric_alarm.cpu_high.arn,
           aws_cloudwatch_metric_alarm.alb_5xx.arn,

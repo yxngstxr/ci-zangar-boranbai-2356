@@ -43,6 +43,9 @@ rules:
   - apiGroups: [""]
     resources: ["nodes"]
     verbs: ["list"]
+  - apiGroups: ["metrics.k8s.io"]
+    resources: ["nodes"]
+    verbs: ["list"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
@@ -117,6 +120,26 @@ data:
         return counters, gauges
 
 
+    def ki(q):
+        """Kubernetes memory quantity -> KiB."""
+        units = {"Ki": 1, "Mi": 1024, "Gi": 1024 * 1024}
+        for suffix, mult in units.items():
+            if q.endswith(suffix):
+                return float(q[: -len(suffix)]) * mult
+        return float(q) / 1024
+
+
+    def millicores(q):
+        """Kubernetes cpu quantity -> millicores."""
+        if q.endswith("n"):
+            return float(q[:-1]) / 1e6
+        if q.endswith("u"):
+            return float(q[:-1]) / 1e3
+        if q.endswith("m"):
+            return float(q[:-1])
+        return float(q) * 1000
+
+
     def put(namespace, data):
         items = [
             {"MetricName": k, "Value": v, "Unit": u}
@@ -177,6 +200,24 @@ data:
             "PodsRunning": (len(running), "Count"),
             "PodsReady": (len(ready), "Count"),
         }
+        k3s["PodRestartsTotal"] = (
+            sum(cs.get("restartCount", 0) for p in pods for cs in p["status"].get("containerStatuses", [])),
+            "Count",
+        )
+        try:  # node usage from metrics-server vs capacity
+            usage = {m["metadata"]["name"]: m["usage"] for m in kube("/apis/metrics.k8s.io/v1beta1/nodes")["items"]}
+            mem, cpu = [], []
+            for n in nodes:
+                u = usage.get(n["metadata"]["name"])
+                if u:
+                    mem.append(100 * ki(u["memory"]) / ki(n["status"]["capacity"]["memory"]))
+                    cpu.append(100 * millicores(u["cpu"]) / (1000 * float(n["status"]["capacity"]["cpu"])))
+            if mem:
+                k3s["NodeMemoryUtilizationPercentAvg"] = (sum(mem) / len(mem), "Percent")
+                k3s["NodeMemoryUtilizationPercentMax"] = (max(mem), "Percent")
+                k3s["NodeCpuUtilizationPercentMax"] = (max(cpu), "Percent")
+        except OSError:
+            pass
         try:
             hpa = kube(f"/apis/autoscaling/v2/namespaces/{NS}/horizontalpodautoscalers/app")
             k3s["HpaCurrentReplicas"] = (hpa["status"].get("currentReplicas", 0), "Count")

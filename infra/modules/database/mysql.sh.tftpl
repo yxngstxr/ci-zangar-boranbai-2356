@@ -189,4 +189,47 @@ UNIT
   systemctl enable --now mysql-backup.timer mysql-replication-lag.timer
 fi
 
+# ---- observability on both roles: DB metrics (no credentials needed) and DB logs -> CloudWatch ----
+cat > /usr/local/bin/mysql-db-metrics.sh <<'METRICS'
+#!/bin/bash
+# Client connections on 3306 (ss) and data-disk usage (df) -> CloudWatch CI/MySQL, dimension Role.
+CONN=$(ss -Htn state established '( sport = :3306 )' | wc -l)
+DISK=$(df --output=pcent /var/lib/mysql | tail -1 | tr -dc 0-9)
+aws cloudwatch put-metric-data --region ${region} --namespace CI/MySQL --metric-data \
+  "[{\"MetricName\":\"Connections\",\"Dimensions\":[{\"Name\":\"Role\",\"Value\":\"${role}\"}],\"Value\":$CONN,\"Unit\":\"Count\"},{\"MetricName\":\"DataDiskUsedPercent\",\"Dimensions\":[{\"Name\":\"Role\",\"Value\":\"${role}\"}],\"Value\":$DISK,\"Unit\":\"Percent\"}]"
+METRICS
+chmod 0755 /usr/local/bin/mysql-db-metrics.sh
+cat > /etc/systemd/system/mysql-db-metrics.service <<'UNIT'
+[Unit]
+Description=Publish MySQL connections and data-disk usage to CloudWatch
+[Service]
+Type=oneshot
+User=nobody
+Environment=HOME=/tmp
+ExecStart=/usr/local/bin/mysql-db-metrics.sh
+UNIT
+cat > /etc/systemd/system/mysql-db-metrics.timer <<'UNIT'
+[Unit]
+Description=Publish MySQL connections and disk usage every minute
+[Timer]
+OnCalendar=minutely
+[Install]
+WantedBy=timers.target
+UNIT
+
+# CloudWatch agent ships the MySQL error log and slow-query log to /${prefix}/db
+rpm -q amazon-cloudwatch-agent >/dev/null 2>&1 || dnf -y install amazon-cloudwatch-agent
+cat > /opt/aws/amazon-cloudwatch-agent/etc/ci-zangar.json <<'CWA'
+{
+  "agent": { "run_as_user": "root" },
+  "logs": { "logs_collected": { "files": { "collect_list": [
+    { "file_path": "/var/log/mysqld.log", "log_group_name": "/${prefix}/db", "log_stream_name": "{instance_id}-mysql-error" },
+    { "file_path": "/var/lib/mysql/*-slow.log", "log_group_name": "/${prefix}/db", "log_stream_name": "{instance_id}-mysql-slow" }
+  ] } } }
+}
+CWA
+/opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a fetch-config -m ec2 -c file:/opt/aws/amazon-cloudwatch-agent/etc/ci-zangar.json -s
+systemctl daemon-reload
+systemctl enable --now mysql-db-metrics.timer
+
 echo "bootstrap done $(date -Is)"

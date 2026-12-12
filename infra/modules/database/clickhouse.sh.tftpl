@@ -60,3 +60,41 @@ for i in $(seq 1 30); do clickhouse-client -q "SELECT 1" && break; sleep 3; done
 clickhouse-client -q "CREATE DATABASE IF NOT EXISTS tournaments"
 
 echo "bootstrap done $(date -Is)"
+
+# ---- logs and disk metric -> CloudWatch ----
+cat > /usr/local/bin/clickhouse-db-metrics.sh <<'METRICS'
+#!/bin/bash
+DISK=$(df --output=pcent /var/lib/clickhouse | tail -1 | tr -dc 0-9)
+aws cloudwatch put-metric-data --region ${region} --namespace CI/ClickHouse --metric-name DataDiskUsedPercent --unit Percent --value "$DISK"
+METRICS
+chmod 0755 /usr/local/bin/clickhouse-db-metrics.sh
+cat > /etc/systemd/system/clickhouse-db-metrics.service <<'UNIT'
+[Unit]
+Description=Publish ClickHouse data-disk usage to CloudWatch
+[Service]
+Type=oneshot
+User=nobody
+Environment=HOME=/tmp
+ExecStart=/usr/local/bin/clickhouse-db-metrics.sh
+UNIT
+cat > /etc/systemd/system/clickhouse-db-metrics.timer <<'UNIT'
+[Unit]
+Description=Publish ClickHouse disk usage every minute
+[Timer]
+OnCalendar=minutely
+[Install]
+WantedBy=timers.target
+UNIT
+rpm -q amazon-cloudwatch-agent >/dev/null 2>&1 || dnf -y install amazon-cloudwatch-agent
+cat > /opt/aws/amazon-cloudwatch-agent/etc/ci-zangar.json <<'CWA'
+{
+  "agent": { "run_as_user": "root" },
+  "logs": { "logs_collected": { "files": { "collect_list": [
+    { "file_path": "/var/log/clickhouse-server/clickhouse-server.log", "log_group_name": "/${prefix}/db", "log_stream_name": "{instance_id}-clickhouse" },
+    { "file_path": "/var/log/clickhouse-server/clickhouse-server.err.log", "log_group_name": "/${prefix}/db", "log_stream_name": "{instance_id}-clickhouse-error" }
+  ] } } }
+}
+CWA
+/opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a fetch-config -m ec2 -c file:/opt/aws/amazon-cloudwatch-agent/etc/ci-zangar.json -s
+systemctl daemon-reload
+systemctl enable --now clickhouse-db-metrics.timer
