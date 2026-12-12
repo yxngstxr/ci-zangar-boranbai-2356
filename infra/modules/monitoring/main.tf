@@ -31,12 +31,6 @@ resource "aws_cloudwatch_log_group" "app" {
   retention_in_days = var.log_retention_days
 }
 
-# MySQL error + slow-query logs and ClickHouse logs, shipped by the CloudWatch agent on the DB VMs
-resource "aws_cloudwatch_log_group" "db" {
-  name              = "/${var.prefix}/db"
-  retention_in_days = var.log_retention_days
-}
-
 # Saved Logs Insights queries (CloudWatch -> Logs Insights -> Queries -> Saved)
 resource "aws_cloudwatch_query_definition" "trace_request" {
   name            = "${var.prefix}/follow-one-request-id"
@@ -72,7 +66,7 @@ resource "aws_cloudwatch_query_definition" "slowest_routes" {
 
 resource "aws_cloudwatch_query_definition" "db_errors" {
   name            = "${var.prefix}/database-errors"
-  log_group_names = [aws_cloudwatch_log_group.db.name]
+  log_group_names = [var.db_log_group]
   query_string    = <<-EOQ
     fields @timestamp, @logStream, @message
     | filter @message like /(?i)error|warn|fail|denied/
@@ -301,7 +295,7 @@ resource "aws_cloudwatch_dashboard" "infra" {
       ] } },
       { type = "log", x = 8, y = 19, width = 16, height = local.h, properties = {
         title = "Latest database log lines (MySQL error log, ClickHouse)", region = var.region, view = "table",
-      query = "SOURCE '${aws_cloudwatch_log_group.db.name}' | fields @timestamp, @logStream, @message | sort @timestamp desc | limit 15" } },
+      query = "SOURCE '${var.db_log_group}' | fields @timestamp, @logStream, @message | sort @timestamp desc | limit 15" } },
       { type = "alarm", x = 0, y = 25, width = 24, height = 4, properties = {
         title = "Alarms", alarms = [
           aws_cloudwatch_metric_alarm.cpu_high.arn,

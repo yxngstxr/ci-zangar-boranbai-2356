@@ -17,3 +17,7 @@ output "instance_ids" {
     clickhouse    = aws_instance.clickhouse.id
   }
 }
+
+output "db_log_group" {
+  value = aws_cloudwatch_log_group.db.name
+}

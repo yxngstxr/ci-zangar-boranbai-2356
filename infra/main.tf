@@ -92,6 +92,7 @@ module "monitoring" {
   alert_cpu_pct           = var.alert_cpu_pct
   alert_5xx_per_min       = var.alert_5xx_per_min
   log_retention_days      = var.backup_retention_days
+  db_log_group            = module.database.db_log_group
   asg_name                = "${var.prefix}-asg-k3s-agents" # same name as module.cluster (a literal keeps this module independent of cluster changes)
   alb_arn_suffix          = module.loadbalancer.alb_arn_suffix
   target_group_arn_suffix = module.loadbalancer.target_group_arn_suffix

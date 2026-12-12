@@ -44,3 +44,8 @@ variable "instance_ids" {
   description = "Instances to chart: name => instance id (database tier, NAT)."
   type        = map(string)
 }
+
+variable "db_log_group" {
+  description = "Log group of the DB VMs (created by the database module so it exists before the agents start)."
+  type        = string
+}

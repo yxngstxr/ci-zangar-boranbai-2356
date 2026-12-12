@@ -147,9 +147,17 @@ resource "aws_ebs_volume" "mysql_data" {
 
 # ---------- Instances ----------
 
+# Log group for the MySQL / ClickHouse logs shipped by the CloudWatch agent on the VMs. Created here
+# (and awaited by the instances) so the agent never creates it first and breaks terraform apply.
+resource "aws_cloudwatch_log_group" "db" {
+  name              = "/${var.prefix}/db"
+  retention_in_days = var.backup_retention_days
+}
+
 resource "aws_instance" "mysql" {
-  for_each = local.mysql_nodes
-  tags     = { Name = "${var.prefix}-mysql-${each.key}", Role = "mysql-${each.key}" }
+  for_each   = local.mysql_nodes
+  depends_on = [aws_cloudwatch_log_group.db]
+  tags       = { Name = "${var.prefix}-mysql-${each.key}", Role = "mysql-${each.key}" }
 
   launch_template {
     id      = aws_launch_template.mysql[each.key].id
@@ -169,7 +177,8 @@ resource "aws_volume_attachment" "mysql_data" {
 }
 
 resource "aws_instance" "clickhouse" {
-  tags = { Name = "${var.prefix}-clickhouse", Role = "clickhouse" }
+  depends_on = [aws_cloudwatch_log_group.db]
+  tags       = { Name = "${var.prefix}-clickhouse", Role = "clickhouse" }
 
   launch_template {
     id      = aws_launch_template.clickhouse.id
