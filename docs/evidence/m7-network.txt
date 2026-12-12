@@ -1,0 +1,57 @@
+# Network evidence, VPC vpc-0c30fd5abd70a2f33 (prefix ci-zangar-boranbai-2356), 2026-12-12T08:26:22Z
+
+## VPC and subnets: tier, zone, CIDR
+vpc-0c30fd5abd70a2f33	10.18.0.0/16
+ci-zangar-boranbai-2356-public-a	us-east-1a	10.18.0.0/24	False
+ci-zangar-boranbai-2356-public-b	us-east-1b	10.18.1.0/24	False
+ci-zangar-boranbai-2356-app-a	us-east-1a	10.18.10.0/24	False
+ci-zangar-boranbai-2356-app-b	us-east-1b	10.18.11.0/24	False
+ci-zangar-boranbai-2356-db-a	us-east-1a	10.18.20.0/24	False
+ci-zangar-boranbai-2356-db-b	us-east-1b	10.18.21.0/24	False
+
+## Route tables (destination -> target) per subnet association
+None	10.18.0.0/16->local
+ci-zangar-boranbai-2356-rt-app	10.18.0.0/16->local, 0.0.0.0/0->i-079544e06068991de, ->vpce-0fb37c37ea38cf75d
+ci-zangar-boranbai-2356-rt-db	10.18.0.0/16->local, 0.0.0.0/0->i-079544e06068991de, ->vpce-0fb37c37ea38cf75d
+ci-zangar-boranbai-2356-rt-public	10.18.0.0/16->local, 0.0.0.0/0->igw-063caabe0814f7d00
+
+## Security groups: ingress rules (source -> port) - chaining by security-group reference
+ci-zangar-boranbai-2356-nat-sg
+    -1	-1	-1	10.18.10.0/24	None	Egress traffic from private subnet 10.18.10.0/24
+    -1	-1	-1	10.18.21.0/24	None	Egress traffic from private subnet 10.18.21.0/24
+    -1	-1	-1	10.18.11.0/24	None	Egress traffic from private subnet 10.18.11.0/24
+    -1	-1	-1	10.18.20.0/24	None	Egress traffic from private subnet 10.18.20.0/24
+ci-zangar-boranbai-2356-app-sg
+    tcp	30080	30080	None	sg-08b2fa5bc25b645fa	Ingress NodePort from the ALB only
+    -1	-1	-1	None	sg-0be5ca11654a7daf3	k3s cluster traffic between nodes (API 6443, kubelet 10250, flannel VXLAN 8472/udp)
+ci-zangar-boranbai-2356-clickhouse-sg
+    tcp	8123	8123	None	sg-0be5ca11654a7daf3	ClickHouse HTTP from the k3s nodes only
+ci-zangar-boranbai-2356-alb-sg
+    tcp	443	443	0.0.0.0/0	None	HTTPS from the internet
+    tcp	80	80	0.0.0.0/0	None	HTTP from the internet (redirected to HTTPS)
+ci-zangar-boranbai-2356-db-sg
+    tcp	3306	3306	None	sg-0be5ca11654a7daf3	MySQL from the k3s nodes only
+    tcp	3306	3306	None	sg-0305de9f0f3a1426e	Replication: replica connects to primary
+default
+    -1	-1	-1	None	sg-054d2dfe7a4c4e3ef	None
+
+## Network ACLs (second layer): entries per tier
+None	4	100:allow:0.0.0.0/0:all| 32767:deny:0.0.0.0/0:all
+ci-zangar-boranbai-2356-nacl-db	2	100:allow:10.18.10.0/24:3306| 101:allow:10.18.11.0/24:3306| 110:allow:10.18.10.0/24:8123| 111:allow:10.18.11.0/24:8123| 120:allow:10.18.20.0/24:3306| 121:allow:10.18.21.0/24:3306| 190:deny:0.0.0.0/0:3306| 191:deny:0.0.0.0/0:8123| 200:allow:0.0.0.0/0:1024| 32767:deny:0.0.0.0/0:all
+
+## DB tier is private: no instance in the db subnets has a public IP
+ci-zangar-boranbai-2356-mysql-replica	10.18.21.10	none	subnet-06ba98ca2d8d0f165
+ci-zangar-boranbai-2356-mysql-primary	10.18.20.10	none	subnet-0b30cf9e82413f58a
+ci-zangar-boranbai-2356-clickhouse	10.18.20.20	none	subnet-0b30cf9e82413f58a
+
+## No SSH from anywhere: any security-group rule with port 22?
+0
+
+## IMDSv2 required on all instances
+ci-zangar-boranbai-2356-mysql-replica	required	2
+ci-zangar-boranbai-2356-k3s-agent	required	2
+ci-zangar-boranbai-2356-mysql-primary	required	2
+ci-zangar-boranbai-2356-clickhouse	required	2
+ci-zangar-boranbai-2356-nat	required	2
+ci-zangar-boranbai-2356-k3s-server	required	2
+ci-zangar-boranbai-2356-k3s-agent	required	2

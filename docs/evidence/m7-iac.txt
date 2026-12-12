@@ -1,0 +1,72 @@
+# Infrastructure as code evidence, 2026-12-12T08:28:27Z
+
+## Module tree
+./bootstrap/main.tf
+./locals.tf
+./main.tf
+./modules/cluster/main.tf
+./modules/cluster/outputs.tf
+./modules/cluster/variables.tf
+./modules/database/main.tf
+./modules/database/outputs.tf
+./modules/database/variables.tf
+./modules/lab_bucket/main.tf
+./modules/loadbalancer/main.tf
+./modules/loadbalancer/outputs.tf
+./modules/loadbalancer/variables.tf
+./modules/monitoring/main.tf
+./modules/monitoring/outputs.tf
+./modules/monitoring/variables.tf
+./modules/network/main.tf
+./modules/network/outputs.tf
+./modules/network/variables.tf
+./modules/registry/main.tf
+./modules/secrets/main.tf
+./modules/secrets/outputs.tf
+./modules/secrets/variables.tf
+./modules/security/main.tf
+./modules/security/outputs.tf
+./modules/security/variables.tf
+./modules/storage/main.tf
+./modules/storage/outputs.tf
+./modules/storage/variables.tf
+./outputs.tf
+./variables.tf
+./versions.tf
+
+## Remote state: S3 backend with native locking (use_lockfile)
+22:  backend "s3" {}
+23-}
+24-
+25-provider "aws" {
+state bucket versioning: Enabled
+state bucket public access block: True	True	True	True
+state bucket encryption: AES256
+
+## terraform fmt -check and validate
+fmt: OK
+Success! The configuration is valid.
+
+
+## variant values in ONE file (no secrets): infra/terraform.tfvars
+# Personal variant -- CSS4005 Final Project. No secrets in this file.
+prefix = "ci-zangar-boranbai-2356"
+theme  = "Sports tournaments"
+owner  = "Zangar Boranbai (s23067958)"
+region = "us-east-1"
+azs    = ["us-east-1a", "us-east-1b"]
+
+vpc_cidr                = "10.18.0.0/16"
+traffic_pattern         = "steady"
+rpo_minutes             = 60  # 1 h
+rto_minutes             = 240 # 4 h
+monthly_budget_usd      = 15
+db_engine               = "mysql"
+clickhouse_required     = true
+cluster_type            = "k3s-on-autoscaled-vms"
+hpa_cpu_target          = 50
+password_min_length     = 12
+password_require_symbol = false
+alert_cpu_pct           = 60
+alert_5xx_per_min       = 10
+backup_retention_days   = 7

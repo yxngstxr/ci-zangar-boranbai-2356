@@ -1,0 +1,94 @@
+# Storage evidence, bucket ci-zangar-boranbai-2356-files-758358555496, 2026-12-12T08:27:16Z
+
+## Versioning
+Enabled
+
+## Block Public Access
+True	True	True	True
+
+## Default encryption
+AES256
+
+## Lifecycle rules
+{
+    "TransitionDefaultMinimumObjectSize": "all_storage_classes_128K",
+    "Rules": [
+        {
+            "ID": "attachments-tiering",
+            "Filter": {
+                "Prefix": "attachments/"
+            },
+            "Status": "Enabled",
+            "Transitions": [
+                {
+                    "Days": 30,
+                    "StorageClass": "STANDARD_IA"
+                }
+            ],
+            "NoncurrentVersionExpiration": {
+                "NoncurrentDays": 7
+            }
+        },
+        {
+            "Expiration": {
+                "Days": 7
+            },
+            "ID": "backups-retention",
+            "Filter": {
+                "Prefix": "backups/"
+            },
+            "Status": "Enabled",
+            "NoncurrentVersionExpiration": {
+                "NoncurrentDays": 1
+            }
+        },
+        {
+            "ID": "abort-incomplete-uploads",
+            "Filter": {
+                "Prefix": ""
+            },
+            "Status": "Enabled",
+            "AbortIncompleteMultipartUpload": {
+                "DaysAfterInitiation": 1
+            }
+        }
+    ]
+}
+
+## Bucket policy (TLS only)
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "DenyInsecureTransport",
+            "Effect": "Deny",
+            "Principal": "*",
+            "Action": "s3:*",
+            "Resource": [
+                "arn:aws:s3:::ci-zangar-boranbai-2356-files-758358555496",
+                "arn:aws:s3:::ci-zangar-boranbai-2356-files-758358555496/*"
+            ],
+            "Condition": {
+                "Bool": {
+                    "aws:SecureTransport": "false"
+                }
+            }
+        }
+    ]
+}
+
+## EBS volumes: encrypted, type, size, attached to
+True	gp3	10	/dev/sdf	ci-zangar-boranbai-2356-mysql-primary-data
+True	gp3	10	/dev/sdf	ci-zangar-boranbai-2356-mysql-replica-data
+True	gp3	10	/dev/xvda	None
+True	gp3	10	/dev/xvda	None
+True	gp3	20	/dev/xvda	None
+True	gp3	20	/dev/xvda	None
+True	gp3	20	/dev/xvda	None
+True	gp3	20	/dev/xvda	None
+True	gp3	8	/dev/xvda	None
+
+## Scheduled snapshots: AWS Backup plan
+ci-zangar-boranbai-2356-db-hourly
+hourly-ebs-snapshots	cron(0 * ? * * *)	7
+recovery points in the vault: 17

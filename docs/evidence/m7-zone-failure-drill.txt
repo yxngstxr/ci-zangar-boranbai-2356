@@ -1,0 +1,105 @@
+# Zone-failure drill: us-east-1a taken out. Agents in 1a are stopped and subnet 10.18.10.0/24 (1a) is removed from the node group (ASG).
+# User traffic: curl through the public ALB from inside the VPC (k3s server), one request every 0.5 s, whole drill.
+
+## 08:24:00Z BEFORE
+ip-10-18-10-10.ec2.internal Ready us-east-1a
+ip-10-18-10-221.ec2.internal Ready us-east-1a
+ip-10-18-11-248.ec2.internal Ready us-east-1b
+
+app-68bd4f7f54-55rl2 1/1 Running ip-10-18-10-221.ec2.internal
+app-68bd4f7f54-vg8gq 1/1 Running ip-10-18-11-248.ec2.internal
+metrics-publisher-68696999d5-pzp56 1/1 Running ip-10-18-11-248.ec2.internal
+traefik-7fb4898d77-8wqcj 1/1 Running 16h
+traefik-7fb4898d77-tnl4x 1/1 Running ip-10-18-10-221.ec2.internal
+	
+probe started
+
+## 08:24:44Z FAILURE of us-east-1a: agent(s) in 1a: i-0d05238512ddc726d
+ASG zones: only subnet-0c9e3d9560d96e7e6 (1b)
+stopping
+
+## 08:25:34Z +45s
+ip-10-18-10-10.ec2.internal Ready us-east-1a
+ip-10-18-10-221.ec2.internal NotReady us-east-1a
+ip-10-18-11-248.ec2.internal Ready us-east-1b
+
+app-68bd4f7f54-55rl2 1/1 Running ip-10-18-10-221.ec2.internal
+app-68bd4f7f54-vg8gq 1/1 Running ip-10-18-11-248.ec2.internal
+metrics-publisher-68696999d5-pzp56 1/1 Running ip-10-18-11-248.ec2.internal
+traefik-7fb4898d77-8wqcj 1/1 Running 16h
+traefik-7fb4898d77-tnl4x 1/1 Running ip-10-18-10-221.ec2.internal
+	
+
+## 08:26:39Z +90s
+ip-10-18-10-10.ec2.internal Ready us-east-1a
+ip-10-18-10-221.ec2.internal NotReady us-east-1a
+ip-10-18-11-187.ec2.internal Ready us-east-1b
+ip-10-18-11-248.ec2.internal Ready us-east-1b
+
+app-68bd4f7f54-55rl2 1/1 Running ip-10-18-10-221.ec2.internal
+app-68bd4f7f54-vg8gq 1/1 Running ip-10-18-11-248.ec2.internal
+metrics-publisher-68696999d5-pzp56 1/1 Running ip-10-18-11-248.ec2.internal
+traefik-7fb4898d77-8wqcj 1/1 Running 16h
+traefik-7fb4898d77-tnl4x 1/1 Running ip-10-18-10-221.ec2.internal
+	
+
+## 08:27:44Z +150s
+ip-10-18-10-10.ec2.internal Ready us-east-1a
+ip-10-18-10-221.ec2.internal NotReady us-east-1a
+ip-10-18-11-187.ec2.internal Ready us-east-1b
+ip-10-18-11-248.ec2.internal Ready us-east-1b
+
+app-68bd4f7f54-55rl2 1/1 Running ip-10-18-10-221.ec2.internal
+app-68bd4f7f54-vg8gq 1/1 Running ip-10-18-11-248.ec2.internal
+metrics-publisher-68696999d5-pzp56 1/1 Running ip-10-18-11-248.ec2.internal
+traefik-7fb4898d77-8wqcj 1/1 Running 16h
+traefik-7fb4898d77-tnl4x 1/1 Running ip-10-18-10-221.ec2.internal
+	
+
+## 08:28:50Z +240s
+ip-10-18-10-10.ec2.internal Ready us-east-1a
+ip-10-18-10-221.ec2.internal NotReady us-east-1a
+ip-10-18-11-187.ec2.internal Ready us-east-1b
+ip-10-18-11-248.ec2.internal Ready us-east-1b
+
+app-68bd4f7f54-55rl2 1/1 Running ip-10-18-10-221.ec2.internal
+app-68bd4f7f54-vg8gq 1/1 Running ip-10-18-11-248.ec2.internal
+metrics-publisher-68696999d5-pzp56 1/1 Running ip-10-18-11-248.ec2.internal
+traefik-7fb4898d77-8wqcj 1/1 Running 16h
+traefik-7fb4898d77-tnl4x 1/1 Running ip-10-18-10-221.ec2.internal
+	
+
+## 08:29:00Z user-visible impact (ALB probe every 0.5 s since before the failure)
+requests: 496, non-200: 29 (5.84677 %), first error 08:24:49, last error 08:25:56, slowest 3.002718 s
+08:24:49 502 0.007984
+08:24:50 502 0.009744
+08:24:51 502 0.012271
+08:24:52 502 0.008648
+08:24:53 502 0.009619
+08:24:54 502 0.011548
+08:24:55 502 0.011216
+08:24:56 502 0.011460
+08:24:56 000 3.002570
+08:25:00 000 3.002241
+08:25:04 000 3.002206
+08:25:08 000 3.002718
+08:25:11 000 3.002228
+08:25:15 000 3.002431
+08:25:19 000 3.001927
+08:25:23 000 3.002215
+08:25:27 000 3.001682
+08:25:33 502 0.008537
+08:25:34 502 0.009638
+08:25:36 502 0.011058
+08:25:38 502 0.008732
+08:25:41 502 0.008206
+08:25:42 502 0.011293
+08:25:44 502 0.008708
+08:25:47 502 0.009140
+08:25:48 502 0.008895
+08:25:52 502 0.008107
+08:25:54 502 0.008075
+08:25:56 502 0.009257
+	
+
+## 08:29:11Z ALB target health
