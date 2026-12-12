@@ -1,0 +1,4 @@
+destroy start 2026-12-12T08:52:40Z
+destroy end   2026-12-12T08:57:27Z exit=0 duration=04:47
+apply start   2026-12-12T08:57:35Z
+apply end     2026-12-12T09:00:28Z exit=0 duration=02:53

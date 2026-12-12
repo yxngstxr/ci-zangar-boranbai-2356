@@ -23,11 +23,12 @@ the calculator with these same lines goes into the report).
 | CloudWatch Logs (7-day retention, < 1 GB/month) | 1 GB | $0.50/GB | $0.50 |
 | Secrets Manager | 3 | $0.40 | $1.20 |
 | S3 (< 1 GB), ECR (< 1 GB), SNS | | | $0.30 |
+| Public IPv4 addresses (ALB 2 + NAT 1, $0.005/h each, charged since 2024) | 3 | $3.65 | $10.95 |
 | Data transfer out (~10 GB; NAT instance has no per-GB fee) | 10 GB | $0.09/GB | $0.90 |
-| **Total** | | | **about $116 / month** (= $0.16 per hour) |
+| **Total** | | | **about $127 / month** (= $0.17 per hour) |
 
-24/7 operation is therefore **7.7 times** the $15 budget. The budget only works with an
-on-demand platform: $15 buys about **94 running hours**. The project was built in sessions of
+24/7 operation is therefore **8.5 times** the $15 budget. The budget only works with an
+on-demand platform: $15 buys about **86 running hours**. The project was built in sessions of
 2-6 hours and destroyed between milestones where possible.
 
 ## 2. Actual spend
@@ -35,7 +36,7 @@ on-demand platform: $15 buys about **94 running hours**. The project was built i
 | Source | Value |
 |---|---|
 | Learner Lab spend counter (screenshot) | see report section 13 |
-| Estimate from running hours | hours the stack ran x $0.16 (the stack was up for roughly 35-45 h in total, i.e. $6-7) |
+| Estimate from running hours | hours the stack ran x $0.17 (the stack was up for roughly 35-45 h in total, i.e. $6-8) |
 
 The lab counter is the authoritative number; the estimate above is a cross-check.
 
@@ -45,7 +46,7 @@ The lab counter is the authoritative number; the estimate above is a cross-check
 |---|---|---|
 | 1 | **One NAT instance (t3.nano) instead of two NAT gateways** ([ADR 0001](adr/0001-single-nat-instance.md)) | NAT gateway = $0.045/h + data fee each: about $66/month for two vs $3.80. Trade-off documented: single point of failure for egress. |
 | 2 | **Self-hosted MySQL on t3.micro instead of RDS Multi-AZ** ([comparison](db-self-hosted-vs-rds.md)) | about $18 vs $29/month, and a readable replica for backups |
-| 3 | **Destroy after each session** (Terraform rebuild is automated and timed) | 24/7 $116 -> pay only for hours used; the main reason the budget holds |
+| 3 | **Destroy after each session** (Terraform rebuild is automated and timed) | 24/7 $127 -> pay only for hours used; the main reason the budget holds |
 | 4 | **gp3 instead of gp2** volumes | 20 % cheaper per GB, baseline IOPS included |
 | 5 | **S3 lifecycle**: attachments to STANDARD_IA after 30 days, backups expire after 7 days, abort incomplete uploads | storage never grows without bound |
 | 6 | **Burstable t3 instances sized to measured load** (k6: 8 pods fit on 2 t3.small nodes; ASG max 4) | no idle large nodes; node scale-in verified 4 -> 2 after load |

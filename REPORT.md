@@ -279,7 +279,7 @@ because no domain is available in the lab; with a domain the same listener would
   is created by `infra/bootstrap` and is never destroyed.
 - **CI:** `terraform fmt -check` and `terraform validate` in the `iac` job, then Trivy config.
 - **Reproducibility:** `terraform destroy` + `terraform apply` timings in [docs/evidence/timings.txt](docs/evidence/timings.txt):
-  DESTROY_APPLY_RESULT
+  Full rebuild on 2026-12-12 (123 resources): `terraform destroy` **4 min 47 s**, `terraform apply` **2 min 53 s**, both exit 0 ([timings](docs/evidence/m7-destroy-apply-timing.txt), [destroy log](docs/evidence/m7-destroy.log), [apply log](docs/evidence/m7-apply.log)). After the apply the ECR repository is empty, so CI builds and pushes the image again and deploys it; the application is then served again through the new ALB. Earlier rebuild of the M2 stack: destroy 1:26, apply 1:30.
 
 ## 12. Monitoring and logging
 
@@ -314,13 +314,13 @@ replica and a documented promote procedure cover the DB; the others are accepted
 | Security | Private app and DB tiers, SG chaining plus NACL, no SSH, IMDSv2, secrets in Secrets Manager, scans in CI, encryption at rest (S3, EBS) and in transit (TLS). Gaps: broad LabRole, self-signed cert. |
 | Reliability | Two zones, ALB health checks, HPA and ASG self-healing, replica with promote drill (56 s, 0 rows lost), hourly backups with a timed restore, zone-failure drill. Gaps: single NAT/server/primary. |
 | Performance efficiency | Right-sized t3 nodes; k6 164k requests with p95 72 ms; scaling from measured CPU; ClickHouse for analytics instead of loading MySQL. |
-| Cost optimization | $15 budget vs ~$116/month if left on: destroy after each session, NAT instance, self-hosted DB, gp3, lifecycle rules (docs/cost.md). |
+| Cost optimization | $15 budget vs ~$127/month if left on: destroy after each session, NAT instance, self-hosted DB, gp3, lifecycle rules (docs/cost.md). |
 | Sustainability | Burstable small instances, scale-in after load, destroy when idle, 7-day log retention. |
 
 ### Cost
 
-Full table, estimate for a 24/7 month, and 8 optimizations: [docs/cost.md](docs/cost.md). Summary: about **$116/month**
-(≈ $0.16/hour) if left running 24/7, so the $15 budget allows about 94 running hours; the platform was therefore created
+Full table, estimate for a 24/7 month, and 8 optimizations: [docs/cost.md](docs/cost.md). Summary: about **$127/month**
+(≈ $0.17/hour) if left running 24/7, so the $15 budget allows about 86 running hours; the platform was therefore created
 and destroyed on demand. The budget alert is not available in the Learner Lab; the lab spend counter is shown instead.
 
 ![pricing calculator](docs/screenshots/s13-pricing-calculator.png)

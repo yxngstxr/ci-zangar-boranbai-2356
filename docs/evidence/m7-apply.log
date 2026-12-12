@@ -1,0 +1,3667 @@
+module.network.data.aws_ssm_parameter.al2023: Reading...
+module.storage.data.aws_caller_identity.me: Reading...
+module.storage.data.aws_caller_identity.me: Read complete after 0s [id=758358555496]
+module.network.data.aws_ssm_parameter.al2023: Read complete after 1s [id=/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+ <= read (data resources)
+
+Terraform will perform the following actions:
+
+  # module.cluster.data.aws_ssm_parameter.al2023 will be read during apply
+  # (depends on a resource or a module with changes pending)
+ <= data "aws_ssm_parameter" "al2023" {
+      + arn            = (known after apply)
+      + id             = (known after apply)
+      + insecure_value = (known after apply)
+      + name           = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
+      + region         = (known after apply)
+      + type           = (known after apply)
+      + value          = (sensitive value)
+      + version        = (known after apply)
+    }
+
+  # module.cluster.aws_autoscaling_group.agents will be created
+  + resource "aws_autoscaling_group" "agents" {
+      + arn                              = (known after apply)
+      + availability_zones               = (known after apply)
+      + default_cooldown                 = (known after apply)
+      + default_instance_warmup          = 300
+      + desired_capacity                 = 2
+      + enabled_metrics                  = [
+          + "GroupDesiredCapacity",
+          + "GroupInServiceInstances",
+          + "GroupMaxSize",
+          + "GroupMinSize",
+          + "GroupTotalInstances",
+        ]
+      + force_delete                     = false
+      + force_delete_warm_pool           = false
+      + health_check_grace_period        = 420
+      + health_check_type                = "EC2"
+      + id                               = (known after apply)
+      + ignore_failed_scaling_activities = false
+      + load_balancers                   = (known after apply)
+      + max_size                         = 4
+      + metrics_granularity              = "1Minute"
+      + min_size                         = 2
+      + name                             = "ci-zangar-boranbai-2356-asg-k3s-agents"
+      + name_prefix                      = (known after apply)
+      + predicted_capacity               = (known after apply)
+      + protect_from_scale_in            = false
+      + region                           = "us-east-1"
+      + service_linked_role_arn          = (known after apply)
+      + target_group_arns                = (known after apply)
+      + vpc_zone_identifier              = (known after apply)
+      + wait_for_capacity_timeout        = "10m"
+      + warm_pool_size                   = (known after apply)
+
+      + availability_zone_distribution (known after apply)
+
+      + capacity_reservation_specification (known after apply)
+
+      + instance_lifecycle_policy (known after apply)
+
+      + instance_refresh {
+          + strategy = "Rolling"
+
+          + preferences {
+              + max_healthy_percentage       = 100
+              + min_healthy_percentage       = 50
+              + scale_in_protected_instances = "Ignore"
+              + skip_matching                = false
+              + standby_instances            = "Ignore"
+            }
+        }
+
+      + launch_template {
+          + id      = (known after apply)
+          + name    = (known after apply)
+          + version = (known after apply)
+        }
+
+      + mixed_instances_policy (known after apply)
+
+      + tag {
+          + key                 = "Name"
+          + propagate_at_launch = true
+          + value               = "ci-zangar-boranbai-2356-k3s-agent"
+        }
+      + tag {
+          + key                 = "Project"
+          + propagate_at_launch = true
+          + value               = "ci-zangar-boranbai-2356"
+        }
+
+      + traffic_source (known after apply)
+    }
+
+  # module.cluster.aws_autoscaling_policy.cpu_target will be created
+  + resource "aws_autoscaling_policy" "cpu_target" {
+      + arn                       = (known after apply)
+      + autoscaling_group_name    = "ci-zangar-boranbai-2356-asg-k3s-agents"
+      + enabled                   = true
+      + estimated_instance_warmup = 300
+      + id                        = (known after apply)
+      + metric_aggregation_type   = (known after apply)
+      + name                      = "ci-zangar-boranbai-2356-asg-cpu-target"
+      + policy_type               = "TargetTrackingScaling"
+      + region                    = "us-east-1"
+
+      + target_tracking_configuration {
+          + disable_scale_in = false
+          + target_value     = 50
+
+          + predefined_metric_specification {
+              + predefined_metric_type = "ASGAverageCPUUtilization"
+            }
+        }
+    }
+
+  # module.cluster.aws_instance.server will be created
+  + resource "aws_instance" "server" {
+      + ami                                  = (known after apply)
+      + arn                                  = (known after apply)
+      + associate_public_ip_address          = (known after apply)
+      + availability_zone                    = (known after apply)
+      + disable_api_stop                     = (known after apply)
+      + disable_api_termination              = (known after apply)
+      + ebs_optimized                        = (known after apply)
+      + enable_primary_ipv6                  = (known after apply)
+      + force_destroy                        = false
+      + get_password_data                    = false
+      + host_id                              = (known after apply)
+      + host_resource_group_arn              = (known after apply)
+      + iam_instance_profile                 = (known after apply)
+      + id                                   = (known after apply)
+      + instance_initiated_shutdown_behavior = (known after apply)
+      + instance_lifecycle                   = (known after apply)
+      + instance_state                       = (known after apply)
+      + instance_type                        = (known after apply)
+      + ipv6_address_count                   = (known after apply)
+      + ipv6_addresses                       = (known after apply)
+      + key_name                             = (known after apply)
+      + monitoring                           = (known after apply)
+      + outpost_arn                          = (known after apply)
+      + password_data                        = (known after apply)
+      + placement_group                      = (known after apply)
+      + placement_group_id                   = (known after apply)
+      + placement_partition_number           = (known after apply)
+      + primary_network_interface_id         = (known after apply)
+      + private_dns                          = (known after apply)
+      + private_ip                           = (known after apply)
+      + public_dns                           = (known after apply)
+      + public_ip                            = (known after apply)
+      + region                               = "us-east-1"
+      + secondary_private_ips                = (known after apply)
+      + security_groups                      = (known after apply)
+      + source_dest_check                    = true
+      + spot_instance_request_id             = (known after apply)
+      + subnet_id                            = (known after apply)
+      + tags                                 = {
+          + "Name" = "ci-zangar-boranbai-2356-k3s-server"
+          + "Role" = "k3s-server"
+        }
+      + tags_all                             = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-k3s-server"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Role"      = "k3s-server"
+          + "Theme"     = "Sports tournaments"
+        }
+      + tenancy                              = (known after apply)
+      + user_data_base64                     = (known after apply)
+      + user_data_replace_on_change          = false
+      + vpc_security_group_ids               = (known after apply)
+
+      + capacity_reservation_specification (known after apply)
+
+      + cpu_options (known after apply)
+
+      + ebs_block_device (known after apply)
+
+      + enclave_options (known after apply)
+
+      + ephemeral_block_device (known after apply)
+
+      + instance_market_options (known after apply)
+
+      + launch_template {
+          + id      = (known after apply)
+          + name    = (known after apply)
+          + version = (known after apply)
+        }
+
+      + maintenance_options (known after apply)
+
+      + metadata_options (known after apply)
+
+      + network_interface (known after apply)
+
+      + primary_network_interface (known after apply)
+
+      + private_dns_name_options (known after apply)
+
+      + root_block_device (known after apply)
+
+      + secondary_network_interface (known after apply)
+    }
+
+  # module.cluster.aws_launch_template.agent will be created
+  + resource "aws_launch_template" "agent" {
+      + arn                    = (known after apply)
+      + default_version        = (known after apply)
+      + id                     = (known after apply)
+      + image_id               = (sensitive value)
+      + instance_type          = "t3.small"
+      + latest_version         = (known after apply)
+      + name                   = "ci-zangar-boranbai-2356-lt-k3s-agent"
+      + name_prefix            = (known after apply)
+      + region                 = "us-east-1"
+      + tags                   = {
+          + "Name" = "ci-zangar-boranbai-2356-lt-k3s-agent"
+        }
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-lt-k3s-agent"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + user_data              = (known after apply)
+      + vpc_security_group_ids = (known after apply)
+
+      + block_device_mappings {
+          + device_name = "/dev/xvda"
+
+          + ebs {
+              + delete_on_termination      = "true"
+              + encrypted                  = "true"
+              + iops                       = (known after apply)
+              + throughput                 = (known after apply)
+              + volume_initialization_rate = (known after apply)
+              + volume_size                = 20
+              + volume_type                = "gp3"
+            }
+        }
+
+      + iam_instance_profile {
+          + name = "LabInstanceProfile"
+        }
+
+      + metadata_options {
+          + http_endpoint               = "enabled"
+          + http_protocol_ipv6          = (known after apply)
+          + http_put_response_hop_limit = 2
+          + http_tokens                 = "required"
+          + instance_metadata_tags      = (known after apply)
+        }
+
+      + tag_specifications {
+          + resource_type = "instance"
+          + tags          = {
+              + "Name" = "ci-zangar-boranbai-2356-k3s-agent"
+              + "Role" = "k3s-agent"
+            }
+        }
+    }
+
+  # module.cluster.aws_launch_template.server will be created
+  + resource "aws_launch_template" "server" {
+      + arn             = (known after apply)
+      + default_version = (known after apply)
+      + id              = (known after apply)
+      + image_id        = (sensitive value)
+      + instance_type   = "t3.small"
+      + latest_version  = (known after apply)
+      + name            = "ci-zangar-boranbai-2356-lt-k3s-server"
+      + name_prefix     = (known after apply)
+      + region          = "us-east-1"
+      + tags            = {
+          + "Name" = "ci-zangar-boranbai-2356-lt-k3s-server"
+        }
+      + tags_all        = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-lt-k3s-server"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + user_data       = (known after apply)
+
+      + block_device_mappings {
+          + device_name = "/dev/xvda"
+
+          + ebs {
+              + delete_on_termination      = "true"
+              + encrypted                  = "true"
+              + iops                       = (known after apply)
+              + throughput                 = (known after apply)
+              + volume_initialization_rate = (known after apply)
+              + volume_size                = 20
+              + volume_type                = "gp3"
+            }
+        }
+
+      + iam_instance_profile {
+          + name = "LabInstanceProfile"
+        }
+
+      + metadata_options {
+          + http_endpoint               = "enabled"
+          + http_protocol_ipv6          = (known after apply)
+          + http_put_response_hop_limit = 2
+          + http_tokens                 = "required"
+          + instance_metadata_tags      = (known after apply)
+        }
+
+      + network_interfaces {
+          + private_ip_address = "10.18.10.10"
+          + security_groups    = (known after apply)
+          + subnet_id          = (known after apply)
+        }
+    }
+
+  # module.database.data.aws_iam_role.lab will be read during apply
+  # (depends on a resource or a module with changes pending)
+ <= data "aws_iam_role" "lab" {
+      + arn                  = (known after apply)
+      + assume_role_policy   = (known after apply)
+      + create_date          = (known after apply)
+      + description          = (known after apply)
+      + id                   = (known after apply)
+      + max_session_duration = (known after apply)
+      + name                 = "LabRole"
+      + path                 = (known after apply)
+      + permissions_boundary = (known after apply)
+      + role_last_used       = (known after apply)
+      + tags                 = (known after apply)
+      + unique_id            = (known after apply)
+    }
+
+  # module.database.data.aws_ssm_parameter.al2023 will be read during apply
+  # (depends on a resource or a module with changes pending)
+ <= data "aws_ssm_parameter" "al2023" {
+      + arn            = (known after apply)
+      + id             = (known after apply)
+      + insecure_value = (known after apply)
+      + name           = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
+      + region         = (known after apply)
+      + type           = (known after apply)
+      + value          = (sensitive value)
+      + version        = (known after apply)
+    }
+
+  # module.database.aws_backup_plan.this will be created
+  + resource "aws_backup_plan" "this" {
+      + arn      = (known after apply)
+      + id       = (known after apply)
+      + name     = "ci-zangar-boranbai-2356-db-hourly"
+      + region   = "us-east-1"
+      + tags_all = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + version  = (known after apply)
+
+      + rule {
+          + completion_window                            = 120
+          + enable_continuous_backup                     = false
+          + rule_id                                      = (known after apply)
+          + rule_name                                    = "hourly-ebs-snapshots"
+          + schedule                                     = "cron(0 * ? * * *)"
+          + schedule_expression_timezone                 = "Etc/UTC"
+          + start_window                                 = 60
+          + target_vault_name                            = "ci-zangar-boranbai-2356-vault"
+            # (1 unchanged attribute hidden)
+
+          + lifecycle {
+              + delete_after                              = 7
+              + opt_in_to_archive_for_supported_resources = (known after apply)
+            }
+        }
+    }
+
+  # module.database.aws_backup_selection.mysql_data will be created
+  + resource "aws_backup_selection" "mysql_data" {
+      + iam_role_arn  = (known after apply)
+      + id            = (known after apply)
+      + name          = "ci-zangar-boranbai-2356-mysql-data"
+      + not_resources = (known after apply)
+      + plan_id       = (known after apply)
+      + region        = "us-east-1"
+      + resources     = (known after apply)
+
+      + condition (known after apply)
+    }
+
+  # module.database.aws_backup_vault.this will be created
+  + resource "aws_backup_vault" "this" {
+      + arn             = (known after apply)
+      + force_destroy   = true
+      + id              = (known after apply)
+      + kms_key_arn     = (known after apply)
+      + name            = "ci-zangar-boranbai-2356-vault"
+      + recovery_points = (known after apply)
+      + region          = "us-east-1"
+      + tags_all        = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+    }
+
+  # module.database.aws_cloudwatch_log_group.db will be created
+  + resource "aws_cloudwatch_log_group" "db" {
+      + arn                         = (known after apply)
+      + deletion_protection_enabled = (known after apply)
+      + id                          = (known after apply)
+      + log_group_class             = (known after apply)
+      + name                        = "/ci-zangar-boranbai-2356/db"
+      + name_prefix                 = (known after apply)
+      + region                      = "us-east-1"
+      + retention_in_days           = 7
+      + skip_destroy                = false
+      + tags_all                    = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+    }
+
+  # module.database.aws_ebs_volume.mysql_data["primary"] will be created
+  + resource "aws_ebs_volume" "mysql_data" {
+      + arn               = (known after apply)
+      + availability_zone = "us-east-1a"
+      + create_time       = (known after apply)
+      + encrypted         = true
+      + final_snapshot    = false
+      + id                = (known after apply)
+      + iops              = (known after apply)
+      + kms_key_id        = (known after apply)
+      + region            = "us-east-1"
+      + size              = 10
+      + snapshot_id       = (known after apply)
+      + tags              = {
+          + "Backup" = "hourly"
+          + "Name"   = "ci-zangar-boranbai-2356-mysql-primary-data"
+        }
+      + tags_all          = {
+          + "Backup"    = "hourly"
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-mysql-primary-data"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + throughput        = (known after apply)
+      + type              = "gp3"
+    }
+
+  # module.database.aws_ebs_volume.mysql_data["replica"] will be created
+  + resource "aws_ebs_volume" "mysql_data" {
+      + arn               = (known after apply)
+      + availability_zone = "us-east-1b"
+      + create_time       = (known after apply)
+      + encrypted         = true
+      + final_snapshot    = false
+      + id                = (known after apply)
+      + iops              = (known after apply)
+      + kms_key_id        = (known after apply)
+      + region            = "us-east-1"
+      + size              = 10
+      + snapshot_id       = (known after apply)
+      + tags              = {
+          + "Backup" = "hourly"
+          + "Name"   = "ci-zangar-boranbai-2356-mysql-replica-data"
+        }
+      + tags_all          = {
+          + "Backup"    = "hourly"
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-mysql-replica-data"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + throughput        = (known after apply)
+      + type              = "gp3"
+    }
+
+  # module.database.aws_instance.clickhouse will be created
+  + resource "aws_instance" "clickhouse" {
+      + ami                                  = (known after apply)
+      + arn                                  = (known after apply)
+      + associate_public_ip_address          = (known after apply)
+      + availability_zone                    = (known after apply)
+      + disable_api_stop                     = (known after apply)
+      + disable_api_termination              = (known after apply)
+      + ebs_optimized                        = (known after apply)
+      + enable_primary_ipv6                  = (known after apply)
+      + force_destroy                        = false
+      + get_password_data                    = false
+      + host_id                              = (known after apply)
+      + host_resource_group_arn              = (known after apply)
+      + iam_instance_profile                 = (known after apply)
+      + id                                   = (known after apply)
+      + instance_initiated_shutdown_behavior = (known after apply)
+      + instance_lifecycle                   = (known after apply)
+      + instance_state                       = (known after apply)
+      + instance_type                        = (known after apply)
+      + ipv6_address_count                   = (known after apply)
+      + ipv6_addresses                       = (known after apply)
+      + key_name                             = (known after apply)
+      + monitoring                           = (known after apply)
+      + outpost_arn                          = (known after apply)
+      + password_data                        = (known after apply)
+      + placement_group                      = (known after apply)
+      + placement_group_id                   = (known after apply)
+      + placement_partition_number           = (known after apply)
+      + primary_network_interface_id         = (known after apply)
+      + private_dns                          = (known after apply)
+      + private_ip                           = (known after apply)
+      + public_dns                           = (known after apply)
+      + public_ip                            = (known after apply)
+      + region                               = "us-east-1"
+      + secondary_private_ips                = (known after apply)
+      + security_groups                      = (known after apply)
+      + source_dest_check                    = true
+      + spot_instance_request_id             = (known after apply)
+      + subnet_id                            = (known after apply)
+      + tags                                 = {
+          + "Name" = "ci-zangar-boranbai-2356-clickhouse"
+          + "Role" = "clickhouse"
+        }
+      + tags_all                             = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-clickhouse"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Role"      = "clickhouse"
+          + "Theme"     = "Sports tournaments"
+        }
+      + tenancy                              = (known after apply)
+      + user_data_base64                     = (known after apply)
+      + user_data_replace_on_change          = false
+      + vpc_security_group_ids               = (known after apply)
+
+      + capacity_reservation_specification (known after apply)
+
+      + cpu_options (known after apply)
+
+      + ebs_block_device (known after apply)
+
+      + enclave_options (known after apply)
+
+      + ephemeral_block_device (known after apply)
+
+      + instance_market_options (known after apply)
+
+      + launch_template {
+          + id      = (known after apply)
+          + name    = (known after apply)
+          + version = (known after apply)
+        }
+
+      + maintenance_options (known after apply)
+
+      + metadata_options (known after apply)
+
+      + network_interface (known after apply)
+
+      + primary_network_interface (known after apply)
+
+      + private_dns_name_options (known after apply)
+
+      + root_block_device (known after apply)
+
+      + secondary_network_interface (known after apply)
+    }
+
+  # module.database.aws_instance.mysql["primary"] will be created
+  + resource "aws_instance" "mysql" {
+      + ami                                  = (known after apply)
+      + arn                                  = (known after apply)
+      + associate_public_ip_address          = (known after apply)
+      + availability_zone                    = (known after apply)
+      + disable_api_stop                     = (known after apply)
+      + disable_api_termination              = (known after apply)
+      + ebs_optimized                        = (known after apply)
+      + enable_primary_ipv6                  = (known after apply)
+      + force_destroy                        = false
+      + get_password_data                    = false
+      + host_id                              = (known after apply)
+      + host_resource_group_arn              = (known after apply)
+      + iam_instance_profile                 = (known after apply)
+      + id                                   = (known after apply)
+      + instance_initiated_shutdown_behavior = (known after apply)
+      + instance_lifecycle                   = (known after apply)
+      + instance_state                       = (known after apply)
+      + instance_type                        = (known after apply)
+      + ipv6_address_count                   = (known after apply)
+      + ipv6_addresses                       = (known after apply)
+      + key_name                             = (known after apply)
+      + monitoring                           = (known after apply)
+      + outpost_arn                          = (known after apply)
+      + password_data                        = (known after apply)
+      + placement_group                      = (known after apply)
+      + placement_group_id                   = (known after apply)
+      + placement_partition_number           = (known after apply)
+      + primary_network_interface_id         = (known after apply)
+      + private_dns                          = (known after apply)
+      + private_ip                           = (known after apply)
+      + public_dns                           = (known after apply)
+      + public_ip                            = (known after apply)
+      + region                               = "us-east-1"
+      + secondary_private_ips                = (known after apply)
+      + security_groups                      = (known after apply)
+      + source_dest_check                    = true
+      + spot_instance_request_id             = (known after apply)
+      + subnet_id                            = (known after apply)
+      + tags                                 = {
+          + "Name" = "ci-zangar-boranbai-2356-mysql-primary"
+          + "Role" = "mysql-primary"
+        }
+      + tags_all                             = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-mysql-primary"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Role"      = "mysql-primary"
+          + "Theme"     = "Sports tournaments"
+        }
+      + tenancy                              = (known after apply)
+      + user_data_base64                     = (known after apply)
+      + user_data_replace_on_change          = false
+      + vpc_security_group_ids               = (known after apply)
+
+      + capacity_reservation_specification (known after apply)
+
+      + cpu_options (known after apply)
+
+      + ebs_block_device (known after apply)
+
+      + enclave_options (known after apply)
+
+      + ephemeral_block_device (known after apply)
+
+      + instance_market_options (known after apply)
+
+      + launch_template {
+          + id      = (known after apply)
+          + name    = (known after apply)
+          + version = (known after apply)
+        }
+
+      + maintenance_options (known after apply)
+
+      + metadata_options (known after apply)
+
+      + network_interface (known after apply)
+
+      + primary_network_interface (known after apply)
+
+      + private_dns_name_options (known after apply)
+
+      + root_block_device (known after apply)
+
+      + secondary_network_interface (known after apply)
+    }
+
+  # module.database.aws_instance.mysql["replica"] will be created
+  + resource "aws_instance" "mysql" {
+      + ami                                  = (known after apply)
+      + arn                                  = (known after apply)
+      + associate_public_ip_address          = (known after apply)
+      + availability_zone                    = (known after apply)
+      + disable_api_stop                     = (known after apply)
+      + disable_api_termination              = (known after apply)
+      + ebs_optimized                        = (known after apply)
+      + enable_primary_ipv6                  = (known after apply)
+      + force_destroy                        = false
+      + get_password_data                    = false
+      + host_id                              = (known after apply)
+      + host_resource_group_arn              = (known after apply)
+      + iam_instance_profile                 = (known after apply)
+      + id                                   = (known after apply)
+      + instance_initiated_shutdown_behavior = (known after apply)
+      + instance_lifecycle                   = (known after apply)
+      + instance_state                       = (known after apply)
+      + instance_type                        = (known after apply)
+      + ipv6_address_count                   = (known after apply)
+      + ipv6_addresses                       = (known after apply)
+      + key_name                             = (known after apply)
+      + monitoring                           = (known after apply)
+      + outpost_arn                          = (known after apply)
+      + password_data                        = (known after apply)
+      + placement_group                      = (known after apply)
+      + placement_group_id                   = (known after apply)
+      + placement_partition_number           = (known after apply)
+      + primary_network_interface_id         = (known after apply)
+      + private_dns                          = (known after apply)
+      + private_ip                           = (known after apply)
+      + public_dns                           = (known after apply)
+      + public_ip                            = (known after apply)
+      + region                               = "us-east-1"
+      + secondary_private_ips                = (known after apply)
+      + security_groups                      = (known after apply)
+      + source_dest_check                    = true
+      + spot_instance_request_id             = (known after apply)
+      + subnet_id                            = (known after apply)
+      + tags                                 = {
+          + "Name" = "ci-zangar-boranbai-2356-mysql-replica"
+          + "Role" = "mysql-replica"
+        }
+      + tags_all                             = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-mysql-replica"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Role"      = "mysql-replica"
+          + "Theme"     = "Sports tournaments"
+        }
+      + tenancy                              = (known after apply)
+      + user_data_base64                     = (known after apply)
+      + user_data_replace_on_change          = false
+      + vpc_security_group_ids               = (known after apply)
+
+      + capacity_reservation_specification (known after apply)
+
+      + cpu_options (known after apply)
+
+      + ebs_block_device (known after apply)
+
+      + enclave_options (known after apply)
+
+      + ephemeral_block_device (known after apply)
+
+      + instance_market_options (known after apply)
+
+      + launch_template {
+          + id      = (known after apply)
+          + name    = (known after apply)
+          + version = (known after apply)
+        }
+
+      + maintenance_options (known after apply)
+
+      + metadata_options (known after apply)
+
+      + network_interface (known after apply)
+
+      + primary_network_interface (known after apply)
+
+      + private_dns_name_options (known after apply)
+
+      + root_block_device (known after apply)
+
+      + secondary_network_interface (known after apply)
+    }
+
+  # module.database.aws_launch_template.clickhouse will be created
+  + resource "aws_launch_template" "clickhouse" {
+      + arn             = (known after apply)
+      + default_version = (known after apply)
+      + id              = (known after apply)
+      + image_id        = (sensitive value)
+      + instance_type   = "t3.small"
+      + latest_version  = (known after apply)
+      + name            = "ci-zangar-boranbai-2356-lt-clickhouse"
+      + name_prefix     = (known after apply)
+      + region          = "us-east-1"
+      + tags            = {
+          + "Name" = "ci-zangar-boranbai-2356-lt-clickhouse"
+        }
+      + tags_all        = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-lt-clickhouse"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + user_data       = (known after apply)
+
+      + block_device_mappings {
+          + device_name = "/dev/xvda"
+
+          + ebs {
+              + delete_on_termination      = "true"
+              + encrypted                  = "true"
+              + iops                       = (known after apply)
+              + throughput                 = (known after apply)
+              + volume_initialization_rate = (known after apply)
+              + volume_size                = 20
+              + volume_type                = "gp3"
+            }
+        }
+
+      + iam_instance_profile {
+          + name = "LabInstanceProfile"
+        }
+
+      + metadata_options {
+          + http_endpoint               = "enabled"
+          + http_protocol_ipv6          = (known after apply)
+          + http_put_response_hop_limit = (known after apply)
+          + http_tokens                 = "required"
+          + instance_metadata_tags      = (known after apply)
+        }
+
+      + network_interfaces {
+          + private_ip_address = "10.18.20.20"
+          + security_groups    = (known after apply)
+          + subnet_id          = (known after apply)
+        }
+
+      + tag_specifications {
+          + resource_type = "instance"
+          + tags          = {
+              + "Name" = "ci-zangar-boranbai-2356-clickhouse"
+              + "Role" = "clickhouse"
+            }
+        }
+    }
+
+  # module.database.aws_launch_template.mysql["primary"] will be created
+  + resource "aws_launch_template" "mysql" {
+      + arn             = (known after apply)
+      + default_version = (known after apply)
+      + id              = (known after apply)
+      + image_id        = (sensitive value)
+      + instance_type   = "t3.micro"
+      + latest_version  = (known after apply)
+      + name            = "ci-zangar-boranbai-2356-lt-mysql-primary"
+      + name_prefix     = (known after apply)
+      + region          = "us-east-1"
+      + tags            = {
+          + "Name" = "ci-zangar-boranbai-2356-lt-mysql-primary"
+        }
+      + tags_all        = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-lt-mysql-primary"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + user_data       = (known after apply)
+
+      + block_device_mappings {
+          + device_name = "/dev/xvda"
+
+          + ebs {
+              + delete_on_termination      = "true"
+              + encrypted                  = "true"
+              + iops                       = (known after apply)
+              + throughput                 = (known after apply)
+              + volume_initialization_rate = (known after apply)
+              + volume_size                = 10
+              + volume_type                = "gp3"
+            }
+        }
+
+      + iam_instance_profile {
+          + name = "LabInstanceProfile"
+        }
+
+      + metadata_options {
+          + http_endpoint               = "enabled"
+          + http_protocol_ipv6          = (known after apply)
+          + http_put_response_hop_limit = (known after apply)
+          + http_tokens                 = "required"
+          + instance_metadata_tags      = (known after apply)
+        }
+
+      + network_interfaces {
+          + private_ip_address = "10.18.20.10"
+          + security_groups    = (known after apply)
+          + subnet_id          = (known after apply)
+        }
+
+      + tag_specifications {
+          + resource_type = "instance"
+          + tags          = {
+              + "Name" = "ci-zangar-boranbai-2356-mysql-primary"
+              + "Role" = "mysql-primary"
+            }
+        }
+    }
+
+  # module.database.aws_launch_template.mysql["replica"] will be created
+  + resource "aws_launch_template" "mysql" {
+      + arn             = (known after apply)
+      + default_version = (known after apply)
+      + id              = (known after apply)
+      + image_id        = (sensitive value)
+      + instance_type   = "t3.micro"
+      + latest_version  = (known after apply)
+      + name            = "ci-zangar-boranbai-2356-lt-mysql-replica"
+      + name_prefix     = (known after apply)
+      + region          = "us-east-1"
+      + tags            = {
+          + "Name" = "ci-zangar-boranbai-2356-lt-mysql-replica"
+        }
+      + tags_all        = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-lt-mysql-replica"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + user_data       = (known after apply)
+
+      + block_device_mappings {
+          + device_name = "/dev/xvda"
+
+          + ebs {
+              + delete_on_termination      = "true"
+              + encrypted                  = "true"
+              + iops                       = (known after apply)
+              + throughput                 = (known after apply)
+              + volume_initialization_rate = (known after apply)
+              + volume_size                = 10
+              + volume_type                = "gp3"
+            }
+        }
+
+      + iam_instance_profile {
+          + name = "LabInstanceProfile"
+        }
+
+      + metadata_options {
+          + http_endpoint               = "enabled"
+          + http_protocol_ipv6          = (known after apply)
+          + http_put_response_hop_limit = (known after apply)
+          + http_tokens                 = "required"
+          + instance_metadata_tags      = (known after apply)
+        }
+
+      + network_interfaces {
+          + private_ip_address = "10.18.21.10"
+          + security_groups    = (known after apply)
+          + subnet_id          = (known after apply)
+        }
+
+      + tag_specifications {
+          + resource_type = "instance"
+          + tags          = {
+              + "Name" = "ci-zangar-boranbai-2356-mysql-replica"
+              + "Role" = "mysql-replica"
+            }
+        }
+    }
+
+  # module.database.aws_volume_attachment.mysql_data["primary"] will be created
+  + resource "aws_volume_attachment" "mysql_data" {
+      + device_name = "/dev/sdf"
+      + id          = (known after apply)
+      + instance_id = (known after apply)
+      + region      = "us-east-1"
+      + volume_id   = (known after apply)
+    }
+
+  # module.database.aws_volume_attachment.mysql_data["replica"] will be created
+  + resource "aws_volume_attachment" "mysql_data" {
+      + device_name = "/dev/sdf"
+      + id          = (known after apply)
+      + instance_id = (known after apply)
+      + region      = "us-east-1"
+      + volume_id   = (known after apply)
+    }
+
+  # module.loadbalancer.aws_acm_certificate.alb will be created
+  + resource "aws_acm_certificate" "alb" {
+      + arn                       = (known after apply)
+      + certificate_body          = (known after apply)
+      + domain_name               = (known after apply)
+      + domain_validation_options = (known after apply)
+      + id                        = (known after apply)
+      + key_algorithm             = (known after apply)
+      + not_after                 = (known after apply)
+      + not_before                = (known after apply)
+      + pending_renewal           = (known after apply)
+      + private_key               = (sensitive value)
+      + private_key_wo            = (write-only attribute)
+      + region                    = "us-east-1"
+      + renewal_eligibility       = (known after apply)
+      + renewal_summary           = (known after apply)
+      + status                    = (known after apply)
+      + subject_alternative_names = (known after apply)
+      + tags                      = {
+          + "Name" = "ci-zangar-boranbai-2356-alb-selfsigned"
+        }
+      + tags_all                  = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-alb-selfsigned"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + type                      = (known after apply)
+      + validation_emails         = (known after apply)
+      + validation_method         = (known after apply)
+
+      + options (known after apply)
+    }
+
+  # module.loadbalancer.aws_lb.this will be created
+  + resource "aws_lb" "this" {
+      + arn                                                          = (known after apply)
+      + arn_suffix                                                   = (known after apply)
+      + client_keep_alive                                            = 3600
+      + desync_mitigation_mode                                       = "defensive"
+      + dns_name                                                     = (known after apply)
+      + drop_invalid_header_fields                                   = true
+      + enable_deletion_protection                                   = false
+      + enable_http2                                                 = true
+      + enable_prefix_for_ipv6_source_nat                            = (known after apply)
+      + enable_tls_version_and_cipher_suite_headers                  = false
+      + enable_waf_fail_open                                         = false
+      + enable_xff_client_port                                       = false
+      + enable_zonal_shift                                           = false
+      + enforce_security_group_inbound_rules_on_private_link_traffic = (known after apply)
+      + id                                                           = (known after apply)
+      + idle_timeout                                                 = 60
+      + internal                                                     = false
+      + ip_address_type                                              = (known after apply)
+      + load_balancer_type                                           = "application"
+      + name                                                         = "ci-zangar-boranbai-2356-alb"
+      + name_prefix                                                  = (known after apply)
+      + preserve_host_header                                         = false
+      + region                                                       = "us-east-1"
+      + secondary_ips_auto_assigned_per_subnet                       = (known after apply)
+      + security_groups                                              = (known after apply)
+      + subnets                                                      = (known after apply)
+      + tags                                                         = {
+          + "Name" = "ci-zangar-boranbai-2356-alb"
+        }
+      + tags_all                                                     = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-alb"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + vpc_id                                                       = (known after apply)
+      + xff_header_processing_mode                                   = "append"
+      + zone_id                                                      = (known after apply)
+
+      + subnet_mapping (known after apply)
+    }
+
+  # module.loadbalancer.aws_lb_listener.http will be created
+  + resource "aws_lb_listener" "http" {
+      + arn                                                                   = (known after apply)
+      + id                                                                    = (known after apply)
+      + load_balancer_arn                                                     = (known after apply)
+      + port                                                                  = 80
+      + protocol                                                              = "HTTP"
+      + region                                                                = "us-east-1"
+      + routing_http_request_x_amzn_mtls_clientcert_header_name               = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_issuer_header_name        = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_leaf_header_name          = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_serial_number_header_name = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_subject_header_name       = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_validity_header_name      = (known after apply)
+      + routing_http_request_x_amzn_tls_cipher_suite_header_name              = (known after apply)
+      + routing_http_request_x_amzn_tls_version_header_name                   = (known after apply)
+      + routing_http_response_access_control_allow_credentials_header_value   = (known after apply)
+      + routing_http_response_access_control_allow_headers_header_value       = (known after apply)
+      + routing_http_response_access_control_allow_methods_header_value       = (known after apply)
+      + routing_http_response_access_control_allow_origin_header_value        = (known after apply)
+      + routing_http_response_access_control_expose_headers_header_value      = (known after apply)
+      + routing_http_response_access_control_max_age_header_value             = (known after apply)
+      + routing_http_response_content_security_policy_header_value            = (known after apply)
+      + routing_http_response_server_enabled                                  = (known after apply)
+      + routing_http_response_strict_transport_security_header_value          = (known after apply)
+      + routing_http_response_x_content_type_options_header_value             = (known after apply)
+      + routing_http_response_x_frame_options_header_value                    = (known after apply)
+      + ssl_policy                                                            = (known after apply)
+      + tags_all                                                              = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + tcp_idle_timeout_seconds                                              = (known after apply)
+
+      + default_action {
+          + order = (known after apply)
+          + type  = "redirect"
+
+          + redirect {
+              + host        = "#{host}"
+              + path        = "/#{path}"
+              + port        = "443"
+              + protocol    = "HTTPS"
+              + query       = "#{query}"
+              + status_code = "HTTP_301"
+            }
+        }
+
+      + mutual_authentication (known after apply)
+    }
+
+  # module.loadbalancer.aws_lb_listener.https will be created
+  + resource "aws_lb_listener" "https" {
+      + arn                                                                   = (known after apply)
+      + certificate_arn                                                       = (known after apply)
+      + id                                                                    = (known after apply)
+      + load_balancer_arn                                                     = (known after apply)
+      + port                                                                  = 443
+      + protocol                                                              = "HTTPS"
+      + region                                                                = "us-east-1"
+      + routing_http_request_x_amzn_mtls_clientcert_header_name               = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_issuer_header_name        = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_leaf_header_name          = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_serial_number_header_name = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_subject_header_name       = (known after apply)
+      + routing_http_request_x_amzn_mtls_clientcert_validity_header_name      = (known after apply)
+      + routing_http_request_x_amzn_tls_cipher_suite_header_name              = (known after apply)
+      + routing_http_request_x_amzn_tls_version_header_name                   = (known after apply)
+      + routing_http_response_access_control_allow_credentials_header_value   = (known after apply)
+      + routing_http_response_access_control_allow_headers_header_value       = (known after apply)
+      + routing_http_response_access_control_allow_methods_header_value       = (known after apply)
+      + routing_http_response_access_control_allow_origin_header_value        = (known after apply)
+      + routing_http_response_access_control_expose_headers_header_value      = (known after apply)
+      + routing_http_response_access_control_max_age_header_value             = (known after apply)
+      + routing_http_response_content_security_policy_header_value            = (known after apply)
+      + routing_http_response_server_enabled                                  = (known after apply)
+      + routing_http_response_strict_transport_security_header_value          = (known after apply)
+      + routing_http_response_x_content_type_options_header_value             = (known after apply)
+      + routing_http_response_x_frame_options_header_value                    = (known after apply)
+      + ssl_policy                                                            = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+      + tags_all                                                              = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + tcp_idle_timeout_seconds                                              = (known after apply)
+
+      + default_action {
+          + order            = (known after apply)
+          + target_group_arn = (known after apply)
+          + type             = "forward"
+        }
+
+      + mutual_authentication (known after apply)
+    }
+
+  # module.loadbalancer.aws_lb_target_group.ingress will be created
+  + resource "aws_lb_target_group" "ingress" {
+      + arn                                = (known after apply)
+      + arn_suffix                         = (known after apply)
+      + connection_termination             = (known after apply)
+      + deregistration_delay               = "30"
+      + id                                 = (known after apply)
+      + ip_address_type                    = (known after apply)
+      + lambda_multi_value_headers_enabled = false
+      + load_balancer_arns                 = (known after apply)
+      + load_balancing_algorithm_type      = (known after apply)
+      + load_balancing_anomaly_mitigation  = (known after apply)
+      + load_balancing_cross_zone_enabled  = (known after apply)
+      + name                               = "ci-zangar-boranbai-2356-tg"
+      + name_prefix                        = (known after apply)
+      + port                               = 30080
+      + preserve_client_ip                 = (known after apply)
+      + protocol                           = "HTTP"
+      + protocol_version                   = (known after apply)
+      + proxy_protocol_v2                  = false
+      + region                             = "us-east-1"
+      + slow_start                         = 0
+      + tags                               = {
+          + "Name" = "ci-zangar-boranbai-2356-tg"
+        }
+      + tags_all                           = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-tg"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + target_type                        = "instance"
+      + vpc_id                             = (known after apply)
+
+      + health_check {
+          + enabled             = true
+          + healthy_threshold   = 2
+          + interval            = 15
+          + matcher             = "200"
+          + path                = "/readyz"
+          + port                = "traffic-port"
+          + protocol            = "HTTP"
+          + timeout             = 5
+          + unhealthy_threshold = 3
+        }
+
+      + stickiness (known after apply)
+
+      + target_failover (known after apply)
+
+      + target_group_health (known after apply)
+
+      + target_health_state (known after apply)
+    }
+
+  # module.loadbalancer.tls_private_key.alb will be created
+  + resource "tls_private_key" "alb" {
+      + algorithm                     = "RSA"
+      + ecdsa_curve                   = "P224"
+      + id                            = (known after apply)
+      + private_key_openssh           = (sensitive value)
+      + private_key_pem               = (sensitive value)
+      + private_key_pem_pkcs8         = (sensitive value)
+      + public_key_fingerprint_md5    = (known after apply)
+      + public_key_fingerprint_sha256 = (known after apply)
+      + public_key_openssh            = (known after apply)
+      + public_key_pem                = (known after apply)
+      + rsa_bits                      = 2048
+    }
+
+  # module.loadbalancer.tls_self_signed_cert.alb will be created
+  + resource "tls_self_signed_cert" "alb" {
+      + allowed_uses          = [
+          + "key_encipherment",
+          + "digital_signature",
+          + "server_auth",
+        ]
+      + cert_pem              = (known after apply)
+      + dns_names             = [
+          + "*.elb.amazonaws.com",
+          + "ci-zangar-boranbai-2356.local",
+        ]
+      + early_renewal_hours   = 0
+      + id                    = (known after apply)
+      + is_ca_certificate     = false
+      + key_algorithm         = (known after apply)
+      + max_path_length       = (known after apply)
+      + private_key_pem       = (sensitive value)
+      + private_key_pem_wo    = (write-only attribute)
+      + ready_for_renewal     = false
+      + set_authority_key_id  = false
+      + set_subject_key_id    = false
+      + validity_end_time     = (known after apply)
+      + validity_period_hours = 2160
+      + validity_start_time   = (known after apply)
+
+      + subject {
+          + common_name  = "ci-zangar-boranbai-2356.local"
+          + organization = "CSS4005 ci-zangar-boranbai-2356"
+        }
+    }
+
+  # module.monitoring.aws_cloudwatch_dashboard.app will be created
+  + resource "aws_cloudwatch_dashboard" "app" {
+      + dashboard_arn  = (known after apply)
+      + dashboard_body = (known after apply)
+      + dashboard_name = "ci-zangar-boranbai-2356-app"
+      + id             = (known after apply)
+      + region         = "us-east-1"
+    }
+
+  # module.monitoring.aws_cloudwatch_dashboard.infra will be created
+  + resource "aws_cloudwatch_dashboard" "infra" {
+      + dashboard_arn  = (known after apply)
+      + dashboard_body = (known after apply)
+      + dashboard_name = "ci-zangar-boranbai-2356-infra"
+      + id             = (known after apply)
+      + region         = "us-east-1"
+    }
+
+  # module.monitoring.aws_cloudwatch_log_group.app will be created
+  + resource "aws_cloudwatch_log_group" "app" {
+      + arn                         = (known after apply)
+      + deletion_protection_enabled = (known after apply)
+      + id                          = (known after apply)
+      + log_group_class             = (known after apply)
+      + name                        = "/ci-zangar-boranbai-2356/app"
+      + name_prefix                 = (known after apply)
+      + region                      = "us-east-1"
+      + retention_in_days           = 7
+      + skip_destroy                = false
+      + tags_all                    = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+    }
+
+  # module.monitoring.aws_cloudwatch_metric_alarm.alb_5xx will be created
+  + resource "aws_cloudwatch_metric_alarm" "alb_5xx" {
+      + actions_enabled                       = true
+      + alarm_actions                         = (known after apply)
+      + alarm_description                     = "More than 10 HTTP 5xx per minute returned by the app (variant threshold)."
+      + alarm_name                            = "ci-zangar-boranbai-2356-alb-5xx"
+      + arn                                   = (known after apply)
+      + comparison_operator                   = "GreaterThanThreshold"
+      + dimensions                            = (known after apply)
+      + evaluate_low_sample_count_percentiles = (known after apply)
+      + evaluation_periods                    = 1
+      + id                                    = (known after apply)
+      + metric_name                           = "HTTPCode_Target_5XX_Count"
+      + namespace                             = "AWS/ApplicationELB"
+      + ok_actions                            = (known after apply)
+      + period                                = 60
+      + region                                = "us-east-1"
+      + statistic                             = "Sum"
+      + tags_all                              = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + threshold                             = 10
+      + treat_missing_data                    = "notBreaching"
+    }
+
+  # module.monitoring.aws_cloudwatch_metric_alarm.cpu_high will be created
+  + resource "aws_cloudwatch_metric_alarm" "cpu_high" {
+      + actions_enabled                       = true
+      + alarm_actions                         = (known after apply)
+      + alarm_description                     = "Average CPU of the k3s agent nodes above 60 % (variant threshold)."
+      + alarm_name                            = "ci-zangar-boranbai-2356-cpu-high"
+      + arn                                   = (known after apply)
+      + comparison_operator                   = "GreaterThanThreshold"
+      + dimensions                            = {
+          + "AutoScalingGroupName" = "ci-zangar-boranbai-2356-asg-k3s-agents"
+        }
+      + evaluate_low_sample_count_percentiles = (known after apply)
+      + evaluation_periods                    = 1
+      + id                                    = (known after apply)
+      + metric_name                           = "CPUUtilization"
+      + namespace                             = "AWS/EC2"
+      + ok_actions                            = (known after apply)
+      + period                                = 300
+      + region                                = "us-east-1"
+      + statistic                             = "Average"
+      + tags_all                              = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + threshold                             = 60
+      + treat_missing_data                    = "notBreaching"
+    }
+
+  # module.monitoring.aws_cloudwatch_metric_alarm.db_down will be created
+  + resource "aws_cloudwatch_metric_alarm" "db_down" {
+      + actions_enabled                       = true
+      + alarm_actions                         = (known after apply)
+      + alarm_description                     = "The app cannot reach its database (db_up gauge from /metrics is 0)."
+      + alarm_name                            = "ci-zangar-boranbai-2356-db-unreachable-from-app"
+      + arn                                   = (known after apply)
+      + comparison_operator                   = "LessThanThreshold"
+      + evaluate_low_sample_count_percentiles = (known after apply)
+      + evaluation_periods                    = 2
+      + id                                    = (known after apply)
+      + metric_name                           = "DbUp"
+      + namespace                             = "CI/App"
+      + ok_actions                            = (known after apply)
+      + period                                = 60
+      + region                                = "us-east-1"
+      + statistic                             = "Minimum"
+      + tags_all                              = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + threshold                             = 1
+      + treat_missing_data                    = "notBreaching"
+    }
+
+  # module.monitoring.aws_cloudwatch_metric_alarm.p95_latency will be created
+  + resource "aws_cloudwatch_metric_alarm" "p95_latency" {
+      + actions_enabled                       = true
+      + alarm_actions                         = (known after apply)
+      + alarm_description                     = "p95 response time of the app above 1 s for 3 minutes."
+      + alarm_name                            = "ci-zangar-boranbai-2356-p95-latency"
+      + arn                                   = (known after apply)
+      + comparison_operator                   = "GreaterThanThreshold"
+      + dimensions                            = (known after apply)
+      + evaluate_low_sample_count_percentiles = (known after apply)
+      + evaluation_periods                    = 3
+      + extended_statistic                    = "p95"
+      + id                                    = (known after apply)
+      + metric_name                           = "TargetResponseTime"
+      + namespace                             = "AWS/ApplicationELB"
+      + ok_actions                            = (known after apply)
+      + period                                = 60
+      + region                                = "us-east-1"
+      + tags_all                              = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + threshold                             = 1
+      + treat_missing_data                    = "notBreaching"
+    }
+
+  # module.monitoring.aws_cloudwatch_metric_alarm.replication_lag will be created
+  + resource "aws_cloudwatch_metric_alarm" "replication_lag" {
+      + actions_enabled                       = true
+      + alarm_actions                         = (known after apply)
+      + alarm_description                     = "MySQL replica is more than 120 s behind the primary, or replication is stopped (the RPO is 1 h). Missing data counts as breaching: nobody is reporting as a replica."
+      + alarm_name                            = "ci-zangar-boranbai-2356-mysql-replication-lag"
+      + arn                                   = (known after apply)
+      + comparison_operator                   = "GreaterThanThreshold"
+      + evaluate_low_sample_count_percentiles = (known after apply)
+      + evaluation_periods                    = 3
+      + id                                    = (known after apply)
+      + metric_name                           = "ReplicationLagSeconds"
+      + namespace                             = "CI/MySQL"
+      + ok_actions                            = (known after apply)
+      + period                                = 60
+      + region                                = "us-east-1"
+      + statistic                             = "Maximum"
+      + tags_all                              = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + threshold                             = 120
+      + treat_missing_data                    = "breaching"
+    }
+
+  # module.monitoring.aws_cloudwatch_metric_alarm.unhealthy_targets will be created
+  + resource "aws_cloudwatch_metric_alarm" "unhealthy_targets" {
+      + actions_enabled                       = true
+      + alarm_actions                         = (known after apply)
+      + alarm_description                     = "At least one ALB target fails its /readyz health check for 2 minutes."
+      + alarm_name                            = "ci-zangar-boranbai-2356-unhealthy-targets"
+      + arn                                   = (known after apply)
+      + comparison_operator                   = "GreaterThanThreshold"
+      + dimensions                            = (known after apply)
+      + evaluate_low_sample_count_percentiles = (known after apply)
+      + evaluation_periods                    = 2
+      + id                                    = (known after apply)
+      + metric_name                           = "UnHealthyHostCount"
+      + namespace                             = "AWS/ApplicationELB"
+      + ok_actions                            = (known after apply)
+      + period                                = 60
+      + region                                = "us-east-1"
+      + statistic                             = "Maximum"
+      + tags_all                              = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + threshold                             = 0
+      + treat_missing_data                    = "notBreaching"
+    }
+
+  # module.monitoring.aws_cloudwatch_query_definition.app_errors will be created
+  + resource "aws_cloudwatch_query_definition" "app_errors" {
+      + arn                 = (known after apply)
+      + id                  = (known after apply)
+      + log_group_names     = [
+          + "/ci-zangar-boranbai-2356/app",
+        ]
+      + name                = "ci-zangar-boranbai-2356/app-errors-5xx"
+      + query_definition_id = (known after apply)
+      + query_string        = <<-EOT
+            fields @timestamp, request_id, method, path, status, duration_ms
+            | filter status >= 500
+            | sort @timestamp desc
+            | limit 50
+        EOT
+      + region              = "us-east-1"
+    }
+
+  # module.monitoring.aws_cloudwatch_query_definition.db_errors will be created
+  + resource "aws_cloudwatch_query_definition" "db_errors" {
+      + arn                 = (known after apply)
+      + id                  = (known after apply)
+      + log_group_names     = [
+          + "/ci-zangar-boranbai-2356/db",
+        ]
+      + name                = "ci-zangar-boranbai-2356/database-errors"
+      + query_definition_id = (known after apply)
+      + query_string        = <<-EOT
+            fields @timestamp, @logStream, @message
+            | filter @message like /(?i)error|warn|fail|denied/
+            | sort @timestamp desc
+            | limit 50
+        EOT
+      + region              = "us-east-1"
+    }
+
+  # module.monitoring.aws_cloudwatch_query_definition.slowest_routes will be created
+  + resource "aws_cloudwatch_query_definition" "slowest_routes" {
+      + arn                 = (known after apply)
+      + id                  = (known after apply)
+      + log_group_names     = [
+          + "/ci-zangar-boranbai-2356/app",
+        ]
+      + name                = "ci-zangar-boranbai-2356/slowest-routes"
+      + query_definition_id = (known after apply)
+      + query_string        = <<-EOT
+            filter path != "/readyz" and path != "/healthz" and path != "/metrics"
+            | stats count(*) as requests, avg(duration_ms) as avg_ms, pct(duration_ms, 95) as p95_ms by method, path
+            | sort p95_ms desc
+        EOT
+      + region              = "us-east-1"
+    }
+
+  # module.monitoring.aws_cloudwatch_query_definition.trace_request will be created
+  + resource "aws_cloudwatch_query_definition" "trace_request" {
+      + arn                 = (known after apply)
+      + id                  = (known after apply)
+      + log_group_names     = [
+          + "/ci-zangar-boranbai-2356/app",
+        ]
+      + name                = "ci-zangar-boranbai-2356/follow-one-request-id"
+      + query_definition_id = (known after apply)
+      + query_string        = <<-EOT
+            # replace the id with the X-Request-Id response header of the request to follow
+            fields @timestamp, @logStream, method, path, status, duration_ms, msg
+            | filter request_id = "PASTE-REQUEST-ID-HERE"
+            | sort @timestamp asc
+        EOT
+      + region              = "us-east-1"
+    }
+
+  # module.monitoring.aws_sns_topic.alerts will be created
+  + resource "aws_sns_topic" "alerts" {
+      + arn                         = (known after apply)
+      + beginning_archive_time      = (known after apply)
+      + content_based_deduplication = false
+      + fifo_throughput_scope       = (known after apply)
+      + fifo_topic                  = false
+      + id                          = (known after apply)
+      + maximum_message_size        = (known after apply)
+      + name                        = "ci-zangar-boranbai-2356-alerts"
+      + name_prefix                 = (known after apply)
+      + owner                       = (known after apply)
+      + policy                      = (known after apply)
+      + region                      = "us-east-1"
+      + signature_version           = (known after apply)
+      + tags_all                    = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + tracing_config              = (known after apply)
+    }
+
+  # module.monitoring.aws_sns_topic_subscription.email[0] will be created
+  + resource "aws_sns_topic_subscription" "email" {
+      + arn                             = (known after apply)
+      + confirmation_timeout_in_minutes = 1
+      + confirmation_was_authenticated  = (known after apply)
+      + endpoint                        = "zangarboranbai01@gmail.com"
+      + endpoint_auto_confirms          = false
+      + filter_policy_scope             = (known after apply)
+      + id                              = (known after apply)
+      + owner_id                        = (known after apply)
+      + pending_confirmation            = (known after apply)
+      + protocol                        = "email"
+      + raw_message_delivery            = false
+      + region                          = "us-east-1"
+      + topic_arn                       = (known after apply)
+    }
+
+  # module.network.aws_instance.nat will be created
+  + resource "aws_instance" "nat" {
+      + ami                                  = (sensitive value)
+      + arn                                  = (known after apply)
+      + associate_public_ip_address          = true
+      + availability_zone                    = (known after apply)
+      + disable_api_stop                     = (known after apply)
+      + disable_api_termination              = (known after apply)
+      + ebs_optimized                        = (known after apply)
+      + enable_primary_ipv6                  = (known after apply)
+      + force_destroy                        = false
+      + get_password_data                    = false
+      + host_id                              = (known after apply)
+      + host_resource_group_arn              = (known after apply)
+      + iam_instance_profile                 = "LabInstanceProfile"
+      + id                                   = (known after apply)
+      + instance_initiated_shutdown_behavior = (known after apply)
+      + instance_lifecycle                   = (known after apply)
+      + instance_state                       = (known after apply)
+      + instance_type                        = "t3.nano"
+      + ipv6_address_count                   = (known after apply)
+      + ipv6_addresses                       = (known after apply)
+      + key_name                             = (known after apply)
+      + monitoring                           = (known after apply)
+      + outpost_arn                          = (known after apply)
+      + password_data                        = (known after apply)
+      + placement_group                      = (known after apply)
+      + placement_group_id                   = (known after apply)
+      + placement_partition_number           = (known after apply)
+      + primary_network_interface_id         = (known after apply)
+      + private_dns                          = (known after apply)
+      + private_ip                           = (known after apply)
+      + public_dns                           = (known after apply)
+      + public_ip                            = (known after apply)
+      + region                               = "us-east-1"
+      + secondary_private_ips                = (known after apply)
+      + security_groups                      = (known after apply)
+      + source_dest_check                    = false
+      + spot_instance_request_id             = (known after apply)
+      + subnet_id                            = (known after apply)
+      + tags                                 = {
+          + "Name" = "ci-zangar-boranbai-2356-nat"
+          + "Role" = "nat"
+        }
+      + tags_all                             = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-nat"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Role"      = "nat"
+          + "Theme"     = "Sports tournaments"
+        }
+      + tenancy                              = (known after apply)
+      + user_data                            = <<-EOT
+            #!/bin/bash
+            # NAT instance bootstrap (Amazon Linux 2023). No secrets here.
+            set -euo pipefail
+            
+            # t3.nano has 512 MB RAM: dnf gets OOM-killed while loading repo metadata without swap.
+            if [ ! -f /swapfile ]; then
+              dd if=/dev/zero of=/swapfile bs=1M count=1024
+              chmod 600 /swapfile
+              mkswap /swapfile
+              echo "/swapfile none swap defaults 0 0" >> /etc/fstab
+            fi
+            swapon -a
+            
+            dnf -y install iptables-services dnf-automatic
+            # Automatic security updates.
+            sed -i 's/^upgrade_type.*/upgrade_type = security/; s/^apply_updates.*/apply_updates = yes/' /etc/dnf/automatic.conf
+            systemctl enable --now dnf-automatic.timer
+            
+            # Forward and masquerade traffic from the private subnets.
+            echo "net.ipv4.ip_forward = 1" > /etc/sysctl.d/90-nat.conf
+            sysctl -p /etc/sysctl.d/90-nat.conf
+            IFACE=$(ip route show default | awk '{print $5; exit}')
+            iptables -t nat -F POSTROUTING
+            iptables -t nat -A POSTROUTING -o "$IFACE" -j MASQUERADE
+            iptables -F FORWARD
+            iptables -A FORWARD -j ACCEPT
+            service iptables save
+            systemctl enable --now iptables
+            
+            # Remote access only through SSM Session Manager: no SSH daemon.
+            systemctl disable --now sshd.service || true
+        EOT
+      + user_data_base64                     = (known after apply)
+      + user_data_replace_on_change          = true
+      + vpc_security_group_ids               = (known after apply)
+
+      + capacity_reservation_specification (known after apply)
+
+      + cpu_options (known after apply)
+
+      + ebs_block_device (known after apply)
+
+      + enclave_options (known after apply)
+
+      + ephemeral_block_device (known after apply)
+
+      + instance_market_options (known after apply)
+
+      + maintenance_options (known after apply)
+
+      + metadata_options {
+          + http_endpoint               = "enabled"
+          + http_protocol_ipv6          = "disabled"
+          + http_put_response_hop_limit = (known after apply)
+          + http_tokens                 = "required"
+          + instance_metadata_tags      = (known after apply)
+        }
+
+      + network_interface (known after apply)
+
+      + primary_network_interface (known after apply)
+
+      + private_dns_name_options (known after apply)
+
+      + root_block_device {
+          + delete_on_termination = true
+          + device_name           = (known after apply)
+          + encrypted             = true
+          + iops                  = (known after apply)
+          + kms_key_id            = (known after apply)
+          + tags_all              = (known after apply)
+          + throughput            = (known after apply)
+          + volume_id             = (known after apply)
+          + volume_size           = 8
+          + volume_type           = "gp3"
+        }
+
+      + secondary_network_interface (known after apply)
+    }
+
+  # module.network.aws_internet_gateway.this will be created
+  + resource "aws_internet_gateway" "this" {
+      + arn      = (known after apply)
+      + id       = (known after apply)
+      + owner_id = (known after apply)
+      + region   = "us-east-1"
+      + tags     = {
+          + "Name" = "ci-zangar-boranbai-2356-igw"
+        }
+      + tags_all = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-igw"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + vpc_id   = (known after apply)
+    }
+
+  # module.network.aws_network_acl.db will be created
+  + resource "aws_network_acl" "db" {
+      + arn        = (known after apply)
+      + egress     = (known after apply)
+      + id         = (known after apply)
+      + ingress    = (known after apply)
+      + owner_id   = (known after apply)
+      + region     = "us-east-1"
+      + subnet_ids = (known after apply)
+      + tags       = {
+          + "Name" = "ci-zangar-boranbai-2356-nacl-db"
+        }
+      + tags_all   = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-nacl-db"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + vpc_id     = (known after apply)
+    }
+
+  # module.network.aws_network_acl_rule.db_deny_in["190"] will be created
+  + resource "aws_network_acl_rule" "db_deny_in" {
+      + cidr_block     = "0.0.0.0/0"
+      + egress         = false
+      + from_port      = 3306
+      + id             = (known after apply)
+      + network_acl_id = (known after apply)
+      + protocol       = "tcp"
+      + region         = "us-east-1"
+      + rule_action    = "deny"
+      + rule_number    = 190
+      + to_port        = 3306
+    }
+
+  # module.network.aws_network_acl_rule.db_deny_in["191"] will be created
+  + resource "aws_network_acl_rule" "db_deny_in" {
+      + cidr_block     = "0.0.0.0/0"
+      + egress         = false
+      + from_port      = 8123
+      + id             = (known after apply)
+      + network_acl_id = (known after apply)
+      + protocol       = "tcp"
+      + region         = "us-east-1"
+      + rule_action    = "deny"
+      + rule_number    = 191
+      + to_port        = 8123
+    }
+
+  # module.network.aws_network_acl_rule.db_in["100"] will be created
+  + resource "aws_network_acl_rule" "db_in" {
+      + cidr_block     = "10.18.10.0/24"
+      + egress         = false
+      + from_port      = 3306
+      + id             = (known after apply)
+      + network_acl_id = (known after apply)
+      + protocol       = "tcp"
+      + region         = "us-east-1"
+      + rule_action    = "allow"
+      + rule_number    = 100
+      + to_port        = 3306
+    }
+
+  # module.network.aws_network_acl_rule.db_in["101"] will be created
+  + resource "aws_network_acl_rule" "db_in" {
+      + cidr_block     = "10.18.11.0/24"
+      + egress         = false
+      + from_port      = 3306
+      + id             = (known after apply)
+      + network_acl_id = (known after apply)
+      + protocol       = "tcp"
+      + region         = "us-east-1"
+      + rule_action    = "allow"
+      + rule_number    = 101
+      + to_port        = 3306
+    }
+
+  # module.network.aws_network_acl_rule.db_in["110"] will be created
+  + resource "aws_network_acl_rule" "db_in" {
+      + cidr_block     = "10.18.10.0/24"
+      + egress         = false
+      + from_port      = 8123
+      + id             = (known after apply)
+      + network_acl_id = (known after apply)
+      + protocol       = "tcp"
+      + region         = "us-east-1"
+      + rule_action    = "allow"
+      + rule_number    = 110
+      + to_port        = 8123
+    }
+
+  # module.network.aws_network_acl_rule.db_in["111"] will be created
+  + resource "aws_network_acl_rule" "db_in" {
+      + cidr_block     = "10.18.11.0/24"
+      + egress         = false
+      + from_port      = 8123
+      + id             = (known after apply)
+      + network_acl_id = (known after apply)
+      + protocol       = "tcp"
+      + region         = "us-east-1"
+      + rule_action    = "allow"
+      + rule_number    = 111
+      + to_port        = 8123
+    }
+
+  # module.network.aws_network_acl_rule.db_in["120"] will be created
+  + resource "aws_network_acl_rule" "db_in" {
+      + cidr_block     = "10.18.20.0/24"
+      + egress         = false
+      + from_port      = 3306
+      + id             = (known after apply)
+      + network_acl_id = (known after apply)
+      + protocol       = "tcp"
+      + region         = "us-east-1"
+      + rule_action    = "allow"
+      + rule_number    = 120
+      + to_port        = 3306
+    }
+
+  # module.network.aws_network_acl_rule.db_in["121"] will be created
+  + resource "aws_network_acl_rule" "db_in" {
+      + cidr_block     = "10.18.21.0/24"
+      + egress         = false
+      + from_port      = 3306
+      + id             = (known after apply)
+      + network_acl_id = (known after apply)
+      + protocol       = "tcp"
+      + region         = "us-east-1"
+      + rule_action    = "allow"
+      + rule_number    = 121
+      + to_port        = 3306
+    }
+
+  # module.network.aws_network_acl_rule.db_in["200"] will be created
+  + resource "aws_network_acl_rule" "db_in" {
+      + cidr_block     = "0.0.0.0/0"
+      + egress         = false
+      + from_port      = 1024
+      + id             = (known after apply)
+      + network_acl_id = (known after apply)
+      + protocol       = "tcp"
+      + region         = "us-east-1"
+      + rule_action    = "allow"
+      + rule_number    = 200
+      + to_port        = 65535
+    }
+
+  # module.network.aws_network_acl_rule.db_out["100"] will be created
+  + resource "aws_network_acl_rule" "db_out" {
+      + cidr_block     = "10.18.10.0/24"
+      + egress         = true
+      + from_port      = 1024
+      + id             = (known after apply)
+      + network_acl_id = (known after apply)
+      + protocol       = "tcp"
+      + region         = "us-east-1"
+      + rule_action    = "allow"
+      + rule_number    = 100
+      + to_port        = 65535
+    }
+
+  # module.network.aws_network_acl_rule.db_out["101"] will be created
+  + resource "aws_network_acl_rule" "db_out" {
+      + cidr_block     = "10.18.11.0/24"
+      + egress         = true
+      + from_port      = 1024
+      + id             = (known after apply)
+      + network_acl_id = (known after apply)
+      + protocol       = "tcp"
+      + region         = "us-east-1"
+      + rule_action    = "allow"
+      + rule_number    = 101
+      + to_port        = 65535
+    }
+
+  # module.network.aws_network_acl_rule.db_out["120"] will be created
+  + resource "aws_network_acl_rule" "db_out" {
+      + cidr_block     = "10.18.20.0/24"
+      + egress         = true
+      + from_port      = 3306
+      + id             = (known after apply)
+      + network_acl_id = (known after apply)
+      + protocol       = "tcp"
+      + region         = "us-east-1"
+      + rule_action    = "allow"
+      + rule_number    = 120
+      + to_port        = 3306
+    }
+
+  # module.network.aws_network_acl_rule.db_out["121"] will be created
+  + resource "aws_network_acl_rule" "db_out" {
+      + cidr_block     = "10.18.21.0/24"
+      + egress         = true
+      + from_port      = 3306
+      + id             = (known after apply)
+      + network_acl_id = (known after apply)
+      + protocol       = "tcp"
+      + region         = "us-east-1"
+      + rule_action    = "allow"
+      + rule_number    = 121
+      + to_port        = 3306
+    }
+
+  # module.network.aws_network_acl_rule.db_out["130"] will be created
+  + resource "aws_network_acl_rule" "db_out" {
+      + cidr_block     = "10.18.20.0/24"
+      + egress         = true
+      + from_port      = 1024
+      + id             = (known after apply)
+      + network_acl_id = (known after apply)
+      + protocol       = "tcp"
+      + region         = "us-east-1"
+      + rule_action    = "allow"
+      + rule_number    = 130
+      + to_port        = 65535
+    }
+
+  # module.network.aws_network_acl_rule.db_out["131"] will be created
+  + resource "aws_network_acl_rule" "db_out" {
+      + cidr_block     = "10.18.21.0/24"
+      + egress         = true
+      + from_port      = 1024
+      + id             = (known after apply)
+      + network_acl_id = (known after apply)
+      + protocol       = "tcp"
+      + region         = "us-east-1"
+      + rule_action    = "allow"
+      + rule_number    = 131
+      + to_port        = 65535
+    }
+
+  # module.network.aws_network_acl_rule.db_out["200"] will be created
+  + resource "aws_network_acl_rule" "db_out" {
+      + cidr_block     = "0.0.0.0/0"
+      + egress         = true
+      + from_port      = 443
+      + id             = (known after apply)
+      + network_acl_id = (known after apply)
+      + protocol       = "tcp"
+      + region         = "us-east-1"
+      + rule_action    = "allow"
+      + rule_number    = 200
+      + to_port        = 443
+    }
+
+  # module.network.aws_network_acl_rule.db_out["210"] will be created
+  + resource "aws_network_acl_rule" "db_out" {
+      + cidr_block     = "0.0.0.0/0"
+      + egress         = true
+      + from_port      = 80
+      + id             = (known after apply)
+      + network_acl_id = (known after apply)
+      + protocol       = "tcp"
+      + region         = "us-east-1"
+      + rule_action    = "allow"
+      + rule_number    = 210
+      + to_port        = 80
+    }
+
+  # module.network.aws_route_table.private["app"] will be created
+  + resource "aws_route_table" "private" {
+      + arn              = (known after apply)
+      + id               = (known after apply)
+      + owner_id         = (known after apply)
+      + propagating_vgws = (known after apply)
+      + region           = "us-east-1"
+      + route            = [
+          + {
+              + cidr_block                 = "0.0.0.0/0"
+              + network_interface_id       = (known after apply)
+                # (12 unchanged attributes hidden)
+            },
+        ]
+      + tags             = {
+          + "Name" = "ci-zangar-boranbai-2356-rt-app"
+        }
+      + tags_all         = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-rt-app"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + vpc_id           = (known after apply)
+    }
+
+  # module.network.aws_route_table.private["db"] will be created
+  + resource "aws_route_table" "private" {
+      + arn              = (known after apply)
+      + id               = (known after apply)
+      + owner_id         = (known after apply)
+      + propagating_vgws = (known after apply)
+      + region           = "us-east-1"
+      + route            = [
+          + {
+              + cidr_block                 = "0.0.0.0/0"
+              + network_interface_id       = (known after apply)
+                # (12 unchanged attributes hidden)
+            },
+        ]
+      + tags             = {
+          + "Name" = "ci-zangar-boranbai-2356-rt-db"
+        }
+      + tags_all         = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-rt-db"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + vpc_id           = (known after apply)
+    }
+
+  # module.network.aws_route_table.public will be created
+  + resource "aws_route_table" "public" {
+      + arn              = (known after apply)
+      + id               = (known after apply)
+      + owner_id         = (known after apply)
+      + propagating_vgws = (known after apply)
+      + region           = "us-east-1"
+      + route            = [
+          + {
+              + cidr_block                 = "0.0.0.0/0"
+              + gateway_id                 = (known after apply)
+                # (12 unchanged attributes hidden)
+            },
+        ]
+      + tags             = {
+          + "Name" = "ci-zangar-boranbai-2356-rt-public"
+        }
+      + tags_all         = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-rt-public"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + vpc_id           = (known after apply)
+    }
+
+  # module.network.aws_route_table_association.app[0] will be created
+  + resource "aws_route_table_association" "app" {
+      + id             = (known after apply)
+      + region         = "us-east-1"
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # module.network.aws_route_table_association.app[1] will be created
+  + resource "aws_route_table_association" "app" {
+      + id             = (known after apply)
+      + region         = "us-east-1"
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # module.network.aws_route_table_association.db[0] will be created
+  + resource "aws_route_table_association" "db" {
+      + id             = (known after apply)
+      + region         = "us-east-1"
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # module.network.aws_route_table_association.db[1] will be created
+  + resource "aws_route_table_association" "db" {
+      + id             = (known after apply)
+      + region         = "us-east-1"
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # module.network.aws_route_table_association.public[0] will be created
+  + resource "aws_route_table_association" "public" {
+      + id             = (known after apply)
+      + region         = "us-east-1"
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # module.network.aws_route_table_association.public[1] will be created
+  + resource "aws_route_table_association" "public" {
+      + id             = (known after apply)
+      + region         = "us-east-1"
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # module.network.aws_security_group.nat will be created
+  + resource "aws_security_group" "nat" {
+      + arn                    = (known after apply)
+      + description            = "NAT instance: forwards egress from the private tiers"
+      + egress                 = (known after apply)
+      + id                     = (known after apply)
+      + ingress                = (known after apply)
+      + name                   = "ci-zangar-boranbai-2356-nat-sg"
+      + name_prefix            = (known after apply)
+      + owner_id               = (known after apply)
+      + region                 = "us-east-1"
+      + revoke_rules_on_delete = false
+      + tags                   = {
+          + "Name" = "ci-zangar-boranbai-2356-nat-sg"
+        }
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-nat-sg"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + vpc_id                 = (known after apply)
+    }
+
+  # module.network.aws_subnet.app[0] will be created
+  + resource "aws_subnet" "app" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = false
+      + availability_zone                              = "us-east-1a"
+      + availability_zone_id                           = (known after apply)
+      + cidr_block                                     = "10.18.10.0/24"
+      + enable_dns64                                   = false
+      + enable_resource_name_dns_a_record_on_launch    = false
+      + enable_resource_name_dns_aaaa_record_on_launch = false
+      + id                                             = (known after apply)
+      + ipv6_cidr_block                                = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = false
+      + map_public_ip_on_launch                        = false
+      + network_firewall_connectivity_type             = (known after apply)
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + region                                         = "us-east-1"
+      + tags                                           = {
+          + "Name" = "ci-zangar-boranbai-2356-app-a"
+          + "Tier" = "app"
+        }
+      + tags_all                                       = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-app-a"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+          + "Tier"      = "app"
+        }
+      + vpc_id                                         = (known after apply)
+    }
+
+  # module.network.aws_subnet.app[1] will be created
+  + resource "aws_subnet" "app" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = false
+      + availability_zone                              = "us-east-1b"
+      + availability_zone_id                           = (known after apply)
+      + cidr_block                                     = "10.18.11.0/24"
+      + enable_dns64                                   = false
+      + enable_resource_name_dns_a_record_on_launch    = false
+      + enable_resource_name_dns_aaaa_record_on_launch = false
+      + id                                             = (known after apply)
+      + ipv6_cidr_block                                = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = false
+      + map_public_ip_on_launch                        = false
+      + network_firewall_connectivity_type             = (known after apply)
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + region                                         = "us-east-1"
+      + tags                                           = {
+          + "Name" = "ci-zangar-boranbai-2356-app-b"
+          + "Tier" = "app"
+        }
+      + tags_all                                       = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-app-b"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+          + "Tier"      = "app"
+        }
+      + vpc_id                                         = (known after apply)
+    }
+
+  # module.network.aws_subnet.db[0] will be created
+  + resource "aws_subnet" "db" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = false
+      + availability_zone                              = "us-east-1a"
+      + availability_zone_id                           = (known after apply)
+      + cidr_block                                     = "10.18.20.0/24"
+      + enable_dns64                                   = false
+      + enable_resource_name_dns_a_record_on_launch    = false
+      + enable_resource_name_dns_aaaa_record_on_launch = false
+      + id                                             = (known after apply)
+      + ipv6_cidr_block                                = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = false
+      + map_public_ip_on_launch                        = false
+      + network_firewall_connectivity_type             = (known after apply)
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + region                                         = "us-east-1"
+      + tags                                           = {
+          + "Name" = "ci-zangar-boranbai-2356-db-a"
+          + "Tier" = "db"
+        }
+      + tags_all                                       = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-db-a"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+          + "Tier"      = "db"
+        }
+      + vpc_id                                         = (known after apply)
+    }
+
+  # module.network.aws_subnet.db[1] will be created
+  + resource "aws_subnet" "db" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = false
+      + availability_zone                              = "us-east-1b"
+      + availability_zone_id                           = (known after apply)
+      + cidr_block                                     = "10.18.21.0/24"
+      + enable_dns64                                   = false
+      + enable_resource_name_dns_a_record_on_launch    = false
+      + enable_resource_name_dns_aaaa_record_on_launch = false
+      + id                                             = (known after apply)
+      + ipv6_cidr_block                                = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = false
+      + map_public_ip_on_launch                        = false
+      + network_firewall_connectivity_type             = (known after apply)
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + region                                         = "us-east-1"
+      + tags                                           = {
+          + "Name" = "ci-zangar-boranbai-2356-db-b"
+          + "Tier" = "db"
+        }
+      + tags_all                                       = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-db-b"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+          + "Tier"      = "db"
+        }
+      + vpc_id                                         = (known after apply)
+    }
+
+  # module.network.aws_subnet.public[0] will be created
+  + resource "aws_subnet" "public" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = false
+      + availability_zone                              = "us-east-1a"
+      + availability_zone_id                           = (known after apply)
+      + cidr_block                                     = "10.18.0.0/24"
+      + enable_dns64                                   = false
+      + enable_resource_name_dns_a_record_on_launch    = false
+      + enable_resource_name_dns_aaaa_record_on_launch = false
+      + id                                             = (known after apply)
+      + ipv6_cidr_block                                = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = false
+      + map_public_ip_on_launch                        = false
+      + network_firewall_connectivity_type             = (known after apply)
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + region                                         = "us-east-1"
+      + tags                                           = {
+          + "Name" = "ci-zangar-boranbai-2356-public-a"
+          + "Tier" = "public"
+        }
+      + tags_all                                       = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-public-a"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+          + "Tier"      = "public"
+        }
+      + vpc_id                                         = (known after apply)
+    }
+
+  # module.network.aws_subnet.public[1] will be created
+  + resource "aws_subnet" "public" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = false
+      + availability_zone                              = "us-east-1b"
+      + availability_zone_id                           = (known after apply)
+      + cidr_block                                     = "10.18.1.0/24"
+      + enable_dns64                                   = false
+      + enable_resource_name_dns_a_record_on_launch    = false
+      + enable_resource_name_dns_aaaa_record_on_launch = false
+      + id                                             = (known after apply)
+      + ipv6_cidr_block                                = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = false
+      + map_public_ip_on_launch                        = false
+      + network_firewall_connectivity_type             = (known after apply)
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + region                                         = "us-east-1"
+      + tags                                           = {
+          + "Name" = "ci-zangar-boranbai-2356-public-b"
+          + "Tier" = "public"
+        }
+      + tags_all                                       = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-public-b"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+          + "Tier"      = "public"
+        }
+      + vpc_id                                         = (known after apply)
+    }
+
+  # module.network.aws_vpc.this will be created
+  + resource "aws_vpc" "this" {
+      + arn                                  = (known after apply)
+      + cidr_block                           = "10.18.0.0/16"
+      + default_network_acl_id               = (known after apply)
+      + default_route_table_id               = (known after apply)
+      + default_security_group_id            = (known after apply)
+      + dhcp_options_id                      = (known after apply)
+      + enable_dns_hostnames                 = true
+      + enable_dns_support                   = true
+      + enable_network_address_usage_metrics = (known after apply)
+      + id                                   = (known after apply)
+      + instance_tenancy                     = "default"
+      + ipv6_association_id                  = (known after apply)
+      + ipv6_cidr_block                      = (known after apply)
+      + ipv6_cidr_block_network_border_group = (known after apply)
+      + main_route_table_id                  = (known after apply)
+      + network_firewall_association         = (known after apply)
+      + owner_id                             = (known after apply)
+      + region                               = "us-east-1"
+      + tags                                 = {
+          + "Name" = "ci-zangar-boranbai-2356-vpc"
+        }
+      + tags_all                             = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-vpc"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+    }
+
+  # module.network.aws_vpc_endpoint.s3 will be created
+  + resource "aws_vpc_endpoint" "s3" {
+      + arn                   = (known after apply)
+      + cidr_blocks           = (known after apply)
+      + dns_entry             = (known after apply)
+      + id                    = (known after apply)
+      + ip_address_type       = (known after apply)
+      + network_interface_ids = (known after apply)
+      + owner_id              = (known after apply)
+      + policy                = (known after apply)
+      + prefix_list_id        = (known after apply)
+      + private_dns_enabled   = (known after apply)
+      + region                = "us-east-1"
+      + requester_managed     = (known after apply)
+      + route_table_ids       = (known after apply)
+      + security_group_ids    = (known after apply)
+      + service_name          = "com.amazonaws.us-east-1.s3"
+      + service_region        = (known after apply)
+      + state                 = (known after apply)
+      + subnet_ids            = (known after apply)
+      + tags                  = {
+          + "Name" = "ci-zangar-boranbai-2356-vpce-s3"
+        }
+      + tags_all              = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-vpce-s3"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + vpc_endpoint_type     = "Gateway"
+      + vpc_id                = (known after apply)
+
+      + dns_options (known after apply)
+
+      + subnet_configuration (known after apply)
+    }
+
+  # module.network.aws_vpc_security_group_egress_rule.nat_out will be created
+  + resource "aws_vpc_security_group_egress_rule" "nat_out" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "0.0.0.0/0"
+      + description            = "Forward to the internet"
+      + id                     = (known after apply)
+      + ip_protocol            = "-1"
+      + region                 = "us-east-1"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+    }
+
+  # module.network.aws_vpc_security_group_ingress_rule.nat_from_private["10.18.10.0/24"] will be created
+  + resource "aws_vpc_security_group_ingress_rule" "nat_from_private" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "10.18.10.0/24"
+      + description            = "Egress traffic from private subnet 10.18.10.0/24"
+      + id                     = (known after apply)
+      + ip_protocol            = "-1"
+      + region                 = "us-east-1"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+    }
+
+  # module.network.aws_vpc_security_group_ingress_rule.nat_from_private["10.18.11.0/24"] will be created
+  + resource "aws_vpc_security_group_ingress_rule" "nat_from_private" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "10.18.11.0/24"
+      + description            = "Egress traffic from private subnet 10.18.11.0/24"
+      + id                     = (known after apply)
+      + ip_protocol            = "-1"
+      + region                 = "us-east-1"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+    }
+
+  # module.network.aws_vpc_security_group_ingress_rule.nat_from_private["10.18.20.0/24"] will be created
+  + resource "aws_vpc_security_group_ingress_rule" "nat_from_private" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "10.18.20.0/24"
+      + description            = "Egress traffic from private subnet 10.18.20.0/24"
+      + id                     = (known after apply)
+      + ip_protocol            = "-1"
+      + region                 = "us-east-1"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+    }
+
+  # module.network.aws_vpc_security_group_ingress_rule.nat_from_private["10.18.21.0/24"] will be created
+  + resource "aws_vpc_security_group_ingress_rule" "nat_from_private" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "10.18.21.0/24"
+      + description            = "Egress traffic from private subnet 10.18.21.0/24"
+      + id                     = (known after apply)
+      + ip_protocol            = "-1"
+      + region                 = "us-east-1"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+    }
+
+  # module.registry.aws_ecr_lifecycle_policy.app will be created
+  + resource "aws_ecr_lifecycle_policy" "app" {
+      + id          = (known after apply)
+      + policy      = jsonencode(
+            {
+              + rules = [
+                  + {
+                      + action       = {
+                          + type = "expire"
+                        }
+                      + description  = "keep last 20 images"
+                      + rulePriority = 1
+                      + selection    = {
+                          + countNumber = 20
+                          + countType   = "imageCountMoreThan"
+                          + tagStatus   = "any"
+                        }
+                    },
+                ]
+            }
+        )
+      + region      = "us-east-1"
+      + registry_id = (known after apply)
+      + repository  = "ci-zangar-boranbai-2356/app"
+    }
+
+  # module.registry.aws_ecr_repository.app will be created
+  + resource "aws_ecr_repository" "app" {
+      + arn                  = (known after apply)
+      + force_delete         = true
+      + id                   = (known after apply)
+      + image_tag_mutability = "IMMUTABLE"
+      + name                 = "ci-zangar-boranbai-2356/app"
+      + region               = "us-east-1"
+      + registry_id          = (known after apply)
+      + repository_url       = (known after apply)
+      + tags_all             = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+
+      + encryption_configuration {
+          + encryption_type = "AES256"
+          + kms_key         = (known after apply)
+        }
+
+      + image_scanning_configuration {
+          + scan_on_push = true
+        }
+    }
+
+  # module.secrets.aws_secretsmanager_secret.app will be created
+  + resource "aws_secretsmanager_secret" "app" {
+      + arn                            = (known after apply)
+      + description                    = "App: SECRET_KEY, DB_PASSWORD (app_rw), CLICKHOUSE_PASSWORD"
+      + force_overwrite_replica_secret = false
+      + id                             = (known after apply)
+      + name                           = "ci-zangar-boranbai-2356/app"
+      + name_prefix                    = (known after apply)
+      + policy                         = (known after apply)
+      + recovery_window_in_days        = 0
+      + region                         = "us-east-1"
+      + tags_all                       = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+    }
+
+  # module.secrets.aws_secretsmanager_secret.db will be created
+  + resource "aws_secretsmanager_secret" "db" {
+      + arn                            = (known after apply)
+      + description                    = "MySQL passwords: admin, app_rw, app_ro, repl, backup"
+      + force_overwrite_replica_secret = false
+      + id                             = (known after apply)
+      + name                           = "ci-zangar-boranbai-2356/db"
+      + name_prefix                    = (known after apply)
+      + policy                         = (known after apply)
+      + recovery_window_in_days        = 0
+      + region                         = "us-east-1"
+      + tags_all                       = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+    }
+
+  # module.secrets.aws_secretsmanager_secret.k3s will be created
+  + resource "aws_secretsmanager_secret" "k3s" {
+      + arn                            = (known after apply)
+      + description                    = "k3s cluster join token"
+      + force_overwrite_replica_secret = false
+      + id                             = (known after apply)
+      + name                           = "ci-zangar-boranbai-2356/k3s-token"
+      + name_prefix                    = (known after apply)
+      + policy                         = (known after apply)
+      + recovery_window_in_days        = 0
+      + region                         = "us-east-1"
+      + tags_all                       = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+    }
+
+  # module.secrets.aws_secretsmanager_secret_version.app will be created
+  + resource "aws_secretsmanager_secret_version" "app" {
+      + arn                  = (known after apply)
+      + has_secret_string_wo = (known after apply)
+      + id                   = (known after apply)
+      + region               = "us-east-1"
+      + secret_arn           = (known after apply)
+      + secret_id            = (known after apply)
+      + secret_string        = (sensitive value)
+      + secret_string_wo     = (write-only attribute)
+      + version_id           = (known after apply)
+      + version_stages       = (known after apply)
+    }
+
+  # module.secrets.aws_secretsmanager_secret_version.db will be created
+  + resource "aws_secretsmanager_secret_version" "db" {
+      + arn                  = (known after apply)
+      + has_secret_string_wo = (known after apply)
+      + id                   = (known after apply)
+      + region               = "us-east-1"
+      + secret_arn           = (known after apply)
+      + secret_id            = (known after apply)
+      + secret_string        = (sensitive value)
+      + secret_string_wo     = (write-only attribute)
+      + version_id           = (known after apply)
+      + version_stages       = (known after apply)
+    }
+
+  # module.secrets.aws_secretsmanager_secret_version.k3s will be created
+  + resource "aws_secretsmanager_secret_version" "k3s" {
+      + arn                  = (known after apply)
+      + has_secret_string_wo = (known after apply)
+      + id                   = (known after apply)
+      + region               = "us-east-1"
+      + secret_arn           = (known after apply)
+      + secret_id            = (known after apply)
+      + secret_string        = (sensitive value)
+      + secret_string_wo     = (write-only attribute)
+      + version_id           = (known after apply)
+      + version_stages       = (known after apply)
+    }
+
+  # module.secrets.random_password.clickhouse will be created
+  + resource "random_password" "clickhouse" {
+      + bcrypt_hash = (sensitive value)
+      + id          = (known after apply)
+      + length      = 24
+      + lower       = true
+      + min_lower   = 2
+      + min_numeric = 2
+      + min_special = 0
+      + min_upper   = 2
+      + number      = true
+      + numeric     = true
+      + result      = (sensitive value)
+      + special     = false
+      + upper       = true
+    }
+
+  # module.secrets.random_password.db["admin"] will be created
+  + resource "random_password" "db" {
+      + bcrypt_hash = (sensitive value)
+      + id          = (known after apply)
+      + length      = 24
+      + lower       = true
+      + min_lower   = 2
+      + min_numeric = 2
+      + min_special = 0
+      + min_upper   = 2
+      + number      = true
+      + numeric     = true
+      + result      = (sensitive value)
+      + special     = false
+      + upper       = true
+    }
+
+  # module.secrets.random_password.db["app_ro"] will be created
+  + resource "random_password" "db" {
+      + bcrypt_hash = (sensitive value)
+      + id          = (known after apply)
+      + length      = 24
+      + lower       = true
+      + min_lower   = 2
+      + min_numeric = 2
+      + min_special = 0
+      + min_upper   = 2
+      + number      = true
+      + numeric     = true
+      + result      = (sensitive value)
+      + special     = false
+      + upper       = true
+    }
+
+  # module.secrets.random_password.db["app_rw"] will be created
+  + resource "random_password" "db" {
+      + bcrypt_hash = (sensitive value)
+      + id          = (known after apply)
+      + length      = 24
+      + lower       = true
+      + min_lower   = 2
+      + min_numeric = 2
+      + min_special = 0
+      + min_upper   = 2
+      + number      = true
+      + numeric     = true
+      + result      = (sensitive value)
+      + special     = false
+      + upper       = true
+    }
+
+  # module.secrets.random_password.db["backup"] will be created
+  + resource "random_password" "db" {
+      + bcrypt_hash = (sensitive value)
+      + id          = (known after apply)
+      + length      = 24
+      + lower       = true
+      + min_lower   = 2
+      + min_numeric = 2
+      + min_special = 0
+      + min_upper   = 2
+      + number      = true
+      + numeric     = true
+      + result      = (sensitive value)
+      + special     = false
+      + upper       = true
+    }
+
+  # module.secrets.random_password.db["repl"] will be created
+  + resource "random_password" "db" {
+      + bcrypt_hash = (sensitive value)
+      + id          = (known after apply)
+      + length      = 24
+      + lower       = true
+      + min_lower   = 2
+      + min_numeric = 2
+      + min_special = 0
+      + min_upper   = 2
+      + number      = true
+      + numeric     = true
+      + result      = (sensitive value)
+      + special     = false
+      + upper       = true
+    }
+
+  # module.secrets.random_password.k3s_token will be created
+  + resource "random_password" "k3s_token" {
+      + bcrypt_hash = (sensitive value)
+      + id          = (known after apply)
+      + length      = 64
+      + lower       = true
+      + min_lower   = 0
+      + min_numeric = 0
+      + min_special = 0
+      + min_upper   = 0
+      + number      = true
+      + numeric     = true
+      + result      = (sensitive value)
+      + special     = false
+      + upper       = true
+    }
+
+  # module.secrets.random_password.secret_key will be created
+  + resource "random_password" "secret_key" {
+      + bcrypt_hash = (sensitive value)
+      + id          = (known after apply)
+      + length      = 48
+      + lower       = true
+      + min_lower   = 0
+      + min_numeric = 0
+      + min_special = 0
+      + min_upper   = 0
+      + number      = true
+      + numeric     = true
+      + result      = (sensitive value)
+      + special     = false
+      + upper       = true
+    }
+
+  # module.security.aws_ebs_encryption_by_default.this will be created
+  + resource "aws_ebs_encryption_by_default" "this" {
+      + enabled = true
+      + id      = (known after apply)
+      + region  = "us-east-1"
+    }
+
+  # module.security.aws_security_group.alb will be created
+  + resource "aws_security_group" "alb" {
+      + arn                    = (known after apply)
+      + description            = "ALB: HTTP/HTTPS from the internet"
+      + egress                 = (known after apply)
+      + id                     = (known after apply)
+      + ingress                = (known after apply)
+      + name                   = "ci-zangar-boranbai-2356-alb-sg"
+      + name_prefix            = (known after apply)
+      + owner_id               = (known after apply)
+      + region                 = "us-east-1"
+      + revoke_rules_on_delete = false
+      + tags                   = {
+          + "Name" = "ci-zangar-boranbai-2356-alb-sg"
+        }
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-alb-sg"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + vpc_id                 = (known after apply)
+    }
+
+  # module.security.aws_security_group.app will be created
+  + resource "aws_security_group" "app" {
+      + arn                    = (known after apply)
+      + description            = "k3s nodes: NodePort from the ALB, cluster traffic between nodes"
+      + egress                 = (known after apply)
+      + id                     = (known after apply)
+      + ingress                = (known after apply)
+      + name                   = "ci-zangar-boranbai-2356-app-sg"
+      + name_prefix            = (known after apply)
+      + owner_id               = (known after apply)
+      + region                 = "us-east-1"
+      + revoke_rules_on_delete = false
+      + tags                   = {
+          + "Name" = "ci-zangar-boranbai-2356-app-sg"
+        }
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-app-sg"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + vpc_id                 = (known after apply)
+    }
+
+  # module.security.aws_security_group.clickhouse will be created
+  + resource "aws_security_group" "clickhouse" {
+      + arn                    = (known after apply)
+      + description            = "ClickHouse: HTTP 8123 from the app tier"
+      + egress                 = (known after apply)
+      + id                     = (known after apply)
+      + ingress                = (known after apply)
+      + name                   = "ci-zangar-boranbai-2356-clickhouse-sg"
+      + name_prefix            = (known after apply)
+      + owner_id               = (known after apply)
+      + region                 = "us-east-1"
+      + revoke_rules_on_delete = false
+      + tags                   = {
+          + "Name" = "ci-zangar-boranbai-2356-clickhouse-sg"
+        }
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-clickhouse-sg"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + vpc_id                 = (known after apply)
+    }
+
+  # module.security.aws_security_group.db will be created
+  + resource "aws_security_group" "db" {
+      + arn                    = (known after apply)
+      + description            = "MySQL primary/replica: 3306 from the app tier and between DB nodes"
+      + egress                 = (known after apply)
+      + id                     = (known after apply)
+      + ingress                = (known after apply)
+      + name                   = "ci-zangar-boranbai-2356-db-sg"
+      + name_prefix            = (known after apply)
+      + owner_id               = (known after apply)
+      + region                 = "us-east-1"
+      + revoke_rules_on_delete = false
+      + tags                   = {
+          + "Name" = "ci-zangar-boranbai-2356-db-sg"
+        }
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Name"      = "ci-zangar-boranbai-2356-db-sg"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + vpc_id                 = (known after apply)
+    }
+
+  # module.security.aws_vpc_security_group_egress_rule.alb_to_app will be created
+  + resource "aws_vpc_security_group_egress_rule" "alb_to_app" {
+      + arn                          = (known after apply)
+      + description                  = "To the ingress NodePort on the k3s nodes"
+      + from_port                    = 30080
+      + id                           = (known after apply)
+      + ip_protocol                  = "tcp"
+      + referenced_security_group_id = (known after apply)
+      + region                       = "us-east-1"
+      + security_group_id            = (known after apply)
+      + security_group_rule_id       = (known after apply)
+      + tags_all                     = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + to_port                      = 30080
+    }
+
+  # module.security.aws_vpc_security_group_egress_rule.app_out will be created
+  + resource "aws_vpc_security_group_egress_rule" "app_out" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "0.0.0.0/0"
+      + description            = "Egress via NAT: ECR, Secrets Manager, SSM, packages; and to the DB tier"
+      + id                     = (known after apply)
+      + ip_protocol            = "-1"
+      + region                 = "us-east-1"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+    }
+
+  # module.security.aws_vpc_security_group_egress_rule.ch_out will be created
+  + resource "aws_vpc_security_group_egress_rule" "ch_out" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "0.0.0.0/0"
+      + description            = "Egress via NAT: packages, Secrets Manager, SSM"
+      + id                     = (known after apply)
+      + ip_protocol            = "-1"
+      + region                 = "us-east-1"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+    }
+
+  # module.security.aws_vpc_security_group_egress_rule.db_out will be created
+  + resource "aws_vpc_security_group_egress_rule" "db_out" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "0.0.0.0/0"
+      + description            = "Egress via NAT: packages, S3 backups, Secrets Manager, SSM"
+      + id                     = (known after apply)
+      + ip_protocol            = "-1"
+      + region                 = "us-east-1"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+    }
+
+  # module.security.aws_vpc_security_group_ingress_rule.alb_http will be created
+  + resource "aws_vpc_security_group_ingress_rule" "alb_http" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "0.0.0.0/0"
+      + description            = "HTTP from the internet (redirected to HTTPS)"
+      + from_port              = 80
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + region                 = "us-east-1"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + to_port                = 80
+    }
+
+  # module.security.aws_vpc_security_group_ingress_rule.alb_https will be created
+  + resource "aws_vpc_security_group_ingress_rule" "alb_https" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "0.0.0.0/0"
+      + description            = "HTTPS from the internet"
+      + from_port              = 443
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + region                 = "us-east-1"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + to_port                = 443
+    }
+
+  # module.security.aws_vpc_security_group_ingress_rule.app_from_alb will be created
+  + resource "aws_vpc_security_group_ingress_rule" "app_from_alb" {
+      + arn                          = (known after apply)
+      + description                  = "Ingress NodePort from the ALB only"
+      + from_port                    = 30080
+      + id                           = (known after apply)
+      + ip_protocol                  = "tcp"
+      + referenced_security_group_id = (known after apply)
+      + region                       = "us-east-1"
+      + security_group_id            = (known after apply)
+      + security_group_rule_id       = (known after apply)
+      + tags_all                     = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + to_port                      = 30080
+    }
+
+  # module.security.aws_vpc_security_group_ingress_rule.app_self will be created
+  + resource "aws_vpc_security_group_ingress_rule" "app_self" {
+      + arn                          = (known after apply)
+      + description                  = "k3s cluster traffic between nodes (API 6443, kubelet 10250, flannel VXLAN 8472/udp)"
+      + id                           = (known after apply)
+      + ip_protocol                  = "-1"
+      + referenced_security_group_id = (known after apply)
+      + region                       = "us-east-1"
+      + security_group_id            = (known after apply)
+      + security_group_rule_id       = (known after apply)
+      + tags_all                     = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+    }
+
+  # module.security.aws_vpc_security_group_ingress_rule.ch_from_app will be created
+  + resource "aws_vpc_security_group_ingress_rule" "ch_from_app" {
+      + arn                          = (known after apply)
+      + description                  = "ClickHouse HTTP from the k3s nodes only"
+      + from_port                    = 8123
+      + id                           = (known after apply)
+      + ip_protocol                  = "tcp"
+      + referenced_security_group_id = (known after apply)
+      + region                       = "us-east-1"
+      + security_group_id            = (known after apply)
+      + security_group_rule_id       = (known after apply)
+      + tags_all                     = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + to_port                      = 8123
+    }
+
+  # module.security.aws_vpc_security_group_ingress_rule.db_from_app will be created
+  + resource "aws_vpc_security_group_ingress_rule" "db_from_app" {
+      + arn                          = (known after apply)
+      + description                  = "MySQL from the k3s nodes only"
+      + from_port                    = 3306
+      + id                           = (known after apply)
+      + ip_protocol                  = "tcp"
+      + referenced_security_group_id = (known after apply)
+      + region                       = "us-east-1"
+      + security_group_id            = (known after apply)
+      + security_group_rule_id       = (known after apply)
+      + tags_all                     = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + to_port                      = 3306
+    }
+
+  # module.security.aws_vpc_security_group_ingress_rule.db_self will be created
+  + resource "aws_vpc_security_group_ingress_rule" "db_self" {
+      + arn                          = (known after apply)
+      + description                  = "Replication: replica connects to primary"
+      + from_port                    = 3306
+      + id                           = (known after apply)
+      + ip_protocol                  = "tcp"
+      + referenced_security_group_id = (known after apply)
+      + region                       = "us-east-1"
+      + security_group_id            = (known after apply)
+      + security_group_rule_id       = (known after apply)
+      + tags_all                     = {
+          + "ManagedBy" = "terraform"
+          + "Owner"     = "Zangar Boranbai s23067958"
+          + "Project"   = "ci-zangar-boranbai-2356"
+          + "Theme"     = "Sports tournaments"
+        }
+      + to_port                      = 3306
+    }
+
+  # module.storage.aws_s3_bucket_lifecycle_configuration.this will be created
+  + resource "aws_s3_bucket_lifecycle_configuration" "this" {
+      + bucket                                 = (known after apply)
+      + expected_bucket_owner                  = (known after apply)
+      + id                                     = (known after apply)
+      + region                                 = "us-east-1"
+      + transition_default_minimum_object_size = "all_storage_classes_128K"
+
+      + rule {
+          + id     = "attachments-tiering"
+          + status = "Enabled"
+            # (1 unchanged attribute hidden)
+
+          + filter {
+              + prefix = "attachments/"
+            }
+
+          + noncurrent_version_expiration {
+              + noncurrent_days = 7
+            }
+
+          + transition {
+              + days          = 30
+              + storage_class = "STANDARD_IA"
+            }
+        }
+      + rule {
+          + id     = "backups-retention"
+          + status = "Enabled"
+            # (1 unchanged attribute hidden)
+
+          + expiration {
+              + days                         = 7
+              + expired_object_delete_marker = false
+            }
+
+          + filter {
+              + prefix = "backups/"
+            }
+
+          + noncurrent_version_expiration {
+              + noncurrent_days = 1
+            }
+        }
+      + rule {
+          + id     = "abort-incomplete-uploads"
+          + status = "Enabled"
+            # (1 unchanged attribute hidden)
+
+          + abort_incomplete_multipart_upload {
+              + days_after_initiation = 1
+            }
+
+          + filter {
+                # (1 unchanged attribute hidden)
+            }
+        }
+    }
+
+  # module.storage.module.bucket.aws_s3_bucket_ownership_controls.this will be created
+  + resource "aws_s3_bucket_ownership_controls" "this" {
+      + bucket = (known after apply)
+      + id     = (known after apply)
+      + region = "us-east-1"
+
+      + rule {
+          + object_ownership = "BucketOwnerEnforced"
+        }
+    }
+
+  # module.storage.module.bucket.aws_s3_bucket_policy.this will be created
+  + resource "aws_s3_bucket_policy" "this" {
+      + bucket = (known after apply)
+      + id     = (known after apply)
+      + policy = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "s3:*"
+                      + Condition = {
+                          + Bool = {
+                              + "aws:SecureTransport" = "false"
+                            }
+                        }
+                      + Effect    = "Deny"
+                      + Principal = "*"
+                      + Resource  = [
+                          + "arn:aws:s3:::ci-zangar-boranbai-2356-files-758358555496",
+                          + "arn:aws:s3:::ci-zangar-boranbai-2356-files-758358555496/*",
+                        ]
+                      + Sid       = "DenyInsecureTransport"
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + region = "us-east-1"
+    }
+
+  # module.storage.module.bucket.aws_s3_bucket_public_access_block.this will be created
+  + resource "aws_s3_bucket_public_access_block" "this" {
+      + block_public_acls       = true
+      + block_public_policy     = true
+      + bucket                  = (known after apply)
+      + id                      = (known after apply)
+      + ignore_public_acls      = true
+      + region                  = "us-east-1"
+      + restrict_public_buckets = true
+    }
+
+  # module.storage.module.bucket.aws_s3_bucket_server_side_encryption_configuration.this will be created
+  + resource "aws_s3_bucket_server_side_encryption_configuration" "this" {
+      + bucket = (known after apply)
+      + id     = (known after apply)
+      + region = "us-east-1"
+
+      + rule {
+          + blocked_encryption_types = (known after apply)
+          + bucket_key_enabled       = true
+
+          + apply_server_side_encryption_by_default {
+              + kms_master_key_id = (known after apply)
+              + sse_algorithm     = "AES256"
+            }
+        }
+    }
+
+  # module.storage.module.bucket.aws_s3_bucket_versioning.this will be created
+  + resource "aws_s3_bucket_versioning" "this" {
+      + bucket = (known after apply)
+      + id     = (known after apply)
+      + region = "us-east-1"
+
+      + versioning_configuration {
+          + mfa_delete = (known after apply)
+          + status     = "Enabled"
+        }
+    }
+
+  # module.storage.module.bucket.terraform_data.bucket will be created
+  + resource "terraform_data" "bucket" {
+      + id     = (known after apply)
+      + input  = {
+          + name   = "ci-zangar-boranbai-2356-files-758358555496"
+          + region = "us-east-1"
+        }
+      + output = (known after apply)
+    }
+
+Plan: 123 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + alb_url            = (known after apply)
+  + bucket_name        = (known after apply)
+  + cluster            = {
+      + asg_name  = "ci-zangar-boranbai-2356-asg-k3s-agents"
+      + server_id = (known after apply)
+      + server_ip = "10.18.10.10"
+    }
+  + database           = {
+      + clickhouse_ip    = (known after apply)
+      + instance_ids     = {
+          + clickhouse    = (known after apply)
+          + mysql_primary = (known after apply)
+          + mysql_replica = (known after apply)
+        }
+      + mysql_primary_ip = (known after apply)
+      + mysql_replica_ip = (known after apply)
+    }
+  + ecr_repository_url = (known after apply)
+  + monitoring         = {
+      + alarms        = [
+          + "ci-zangar-boranbai-2356-cpu-high",
+          + "ci-zangar-boranbai-2356-alb-5xx",
+          + "ci-zangar-boranbai-2356-unhealthy-targets",
+          + "ci-zangar-boranbai-2356-p95-latency",
+          + "ci-zangar-boranbai-2356-mysql-replication-lag",
+          + "ci-zangar-boranbai-2356-db-unreachable-from-app",
+        ]
+      + app_log_group = "/ci-zangar-boranbai-2356/app"
+      + dashboards    = [
+          + "ci-zangar-boranbai-2356-app",
+          + "ci-zangar-boranbai-2356-infra",
+        ]
+      + sns_topic_arn = (known after apply)
+    }
+  + nat_instance_id    = (known after apply)
+  + secret_names       = [
+      + "ci-zangar-boranbai-2356/db",
+      + "ci-zangar-boranbai-2356/app",
+      + "ci-zangar-boranbai-2356/k3s-token",
+    ]
+  + subnet_plan        = {
+      + app    = {
+          + us-east-1a = "10.18.10.0/24"
+          + us-east-1b = "10.18.11.0/24"
+        }
+      + db     = {
+          + us-east-1a = "10.18.20.0/24"
+          + us-east-1b = "10.18.21.0/24"
+        }
+      + public = {
+          + us-east-1a = "10.18.0.0/24"
+          + us-east-1b = "10.18.1.0/24"
+        }
+    }
+  + vpc_id             = (known after apply)
+module.loadbalancer.tls_private_key.alb: Creating...
+module.secrets.random_password.secret_key: Creating...
+module.secrets.random_password.db["app_ro"]: Creating...
+module.secrets.random_password.db["backup"]: Creating...
+module.secrets.random_password.clickhouse: Creating...
+module.secrets.random_password.db["repl"]: Creating...
+module.secrets.random_password.k3s_token: Creating...
+module.secrets.random_password.db["admin"]: Creating...
+module.secrets.random_password.db["app_rw"]: Creating...
+module.secrets.random_password.db["app_ro"]: Creation complete after 0s [id=none]
+module.secrets.random_password.db["app_rw"]: Creation complete after 0s [id=none]
+module.secrets.random_password.clickhouse: Creation complete after 0s [id=none]
+module.secrets.random_password.secret_key: Creation complete after 0s [id=none]
+module.secrets.random_password.db["admin"]: Creation complete after 0s [id=none]
+module.secrets.random_password.db["repl"]: Creation complete after 0s [id=none]
+module.secrets.random_password.db["backup"]: Creation complete after 0s [id=none]
+module.secrets.random_password.k3s_token: Creation complete after 0s [id=none]
+module.loadbalancer.tls_private_key.alb: Creation complete after 0s [id=3ecc5f3f0cc377f35fed9afdca2410eb684290d5]
+module.loadbalancer.tls_self_signed_cert.alb: Creating...
+module.loadbalancer.tls_self_signed_cert.alb: Creation complete after 0s [id=120868069483767567541135513032717076181]
+module.storage.module.bucket.terraform_data.bucket: Creating...
+module.storage.module.bucket.terraform_data.bucket: Provisioning with 'local-exec'...
+module.storage.module.bucket.terraform_data.bucket (local-exec): Executing: ["python" "C:/Users/User/Desktop/cloud final/ci-zangar-boranbai-2356/infra/modules/lab_bucket/bucket.py" "create ci-zangar-boranbai-2356-files-758358555496 us-east-1 Project=ci-zangar-boranbai-2356 Purpose=attachments-and-backups"]
+module.security.aws_ebs_encryption_by_default.this: Creating...
+module.monitoring.aws_cloudwatch_log_group.app: Creating...
+module.secrets.aws_secretsmanager_secret.k3s: Creating...
+module.secrets.aws_secretsmanager_secret.app: Creating...
+module.secrets.aws_secretsmanager_secret.db: Creating...
+module.registry.aws_ecr_repository.app: Creating...
+module.network.aws_vpc.this: Creating...
+module.loadbalancer.aws_acm_certificate.alb: Creating...
+module.monitoring.aws_sns_topic.alerts: Creating...
+module.security.aws_ebs_encryption_by_default.this: Creation complete after 1s [id=us-east-1]
+module.registry.aws_ecr_repository.app: Creation complete after 2s [id=ci-zangar-boranbai-2356/app]
+module.registry.aws_ecr_lifecycle_policy.app: Creating...
+module.secrets.aws_secretsmanager_secret.db: Creation complete after 2s [id=arn:aws:secretsmanager:us-east-1:758358555496:secret:ci-zangar-boranbai-2356/db-Jk45TR]
+module.secrets.aws_secretsmanager_secret_version.db: Creating...
+module.secrets.aws_secretsmanager_secret.app: Creation complete after 2s [id=arn:aws:secretsmanager:us-east-1:758358555496:secret:ci-zangar-boranbai-2356/app-07GnvK]
+module.secrets.aws_secretsmanager_secret_version.app: Creating...
+module.secrets.aws_secretsmanager_secret.k3s: Creation complete after 2s [id=arn:aws:secretsmanager:us-east-1:758358555496:secret:ci-zangar-boranbai-2356/k3s-token-L5tiFJ]
+module.secrets.aws_secretsmanager_secret_version.k3s: Creating...
+module.loadbalancer.aws_acm_certificate.alb: Creation complete after 2s [id=arn:aws:acm:us-east-1:758358555496:certificate/c852fad4-6909-4765-8de3-dede17fc8e0d]
+module.monitoring.aws_cloudwatch_log_group.app: Creation complete after 2s [id=/ci-zangar-boranbai-2356/app]
+module.monitoring.aws_cloudwatch_query_definition.app_errors: Creating...
+module.monitoring.aws_cloudwatch_query_definition.trace_request: Creating...
+module.monitoring.aws_cloudwatch_query_definition.slowest_routes: Creating...
+module.registry.aws_ecr_lifecycle_policy.app: Creation complete after 0s [id=ci-zangar-boranbai-2356/app]
+module.secrets.aws_secretsmanager_secret_version.app: Creation complete after 0s [id=arn:aws:secretsmanager:us-east-1:758358555496:secret:ci-zangar-boranbai-2356/app-07GnvK|terraform-QDlEURGYbUD02jsP1S567RQiNR]
+module.secrets.aws_secretsmanager_secret_version.db: Creation complete after 0s [id=arn:aws:secretsmanager:us-east-1:758358555496:secret:ci-zangar-boranbai-2356/db-Jk45TR|terraform-IhJmrlvjmvswu5VNLXdk1kMl9b]
+module.secrets.aws_secretsmanager_secret_version.k3s: Creation complete after 0s [id=arn:aws:secretsmanager:us-east-1:758358555496:secret:ci-zangar-boranbai-2356/k3s-token-L5tiFJ|terraform-UzCxospbgcyPCpJtE2kEEfxfqr]
+module.monitoring.aws_sns_topic.alerts: Creation complete after 3s [id=arn:aws:sns:us-east-1:758358555496:ci-zangar-boranbai-2356-alerts]
+module.monitoring.aws_sns_topic_subscription.email[0]: Creating...
+module.monitoring.aws_cloudwatch_metric_alarm.cpu_high: Creating...
+module.monitoring.aws_cloudwatch_metric_alarm.db_down: Creating...
+module.monitoring.aws_cloudwatch_metric_alarm.replication_lag: Creating...
+module.monitoring.aws_cloudwatch_query_definition.app_errors: Creation complete after 1s [id=7e904c6e-3fc4-4924-a13b-90bb4d230973]
+module.monitoring.aws_cloudwatch_query_definition.trace_request: Creation complete after 1s [id=870be428-062c-4571-850b-95bc9ade8e2d]
+module.monitoring.aws_cloudwatch_query_definition.slowest_routes: Creation complete after 1s [id=552d91fa-8869-4e53-859a-1e5d5fd5f66a]
+module.monitoring.aws_sns_topic_subscription.email[0]: Creation complete after 0s [id=arn:aws:sns:us-east-1:758358555496:ci-zangar-boranbai-2356-alerts:37de21b5-9855-4cfd-8622-369097933e14]
+module.monitoring.aws_cloudwatch_metric_alarm.cpu_high: Creation complete after 1s [id=ci-zangar-boranbai-2356-cpu-high]
+module.monitoring.aws_cloudwatch_metric_alarm.db_down: Creation complete after 1s [id=ci-zangar-boranbai-2356-db-unreachable-from-app]
+module.monitoring.aws_cloudwatch_metric_alarm.replication_lag: Creation complete after 1s [id=ci-zangar-boranbai-2356-mysql-replication-lag]
+module.network.aws_vpc.this: Creation complete after 5s [id=vpc-040028f1346d61db0]
+module.network.aws_internet_gateway.this: Creating...
+module.network.aws_subnet.public[0]: Creating...
+module.network.aws_subnet.app[0]: Creating...
+module.network.aws_subnet.db[0]: Creating...
+module.network.aws_security_group.nat: Creating...
+module.network.aws_subnet.app[1]: Creating...
+module.network.aws_subnet.public[1]: Creating...
+module.network.aws_subnet.db[1]: Creating...
+module.security.aws_security_group.alb: Creating...
+module.network.aws_internet_gateway.this: Creation complete after 1s [id=igw-0bb0a24d63394cf3d]
+module.security.aws_security_group.app: Creating...
+module.network.aws_subnet.app[1]: Creation complete after 1s [id=subnet-07c0d0d0829deee5a]
+module.security.aws_security_group.db: Creating...
+module.network.aws_subnet.db[1]: Creation complete after 1s [id=subnet-073dd308594b3dfb3]
+module.network.aws_subnet.app[0]: Creation complete after 1s [id=subnet-0379c8c7d9c358ce9]
+module.security.aws_security_group.clickhouse: Creating...
+module.loadbalancer.aws_lb_target_group.ingress: Creating...
+module.network.aws_subnet.public[1]: Creation complete after 1s [id=subnet-04bb701cd1fd3e1dc]
+module.network.aws_route_table.public: Creating...
+module.security.aws_security_group.alb: Creation complete after 3s [id=sg-0eed4986e9631a26a]
+module.security.aws_vpc_security_group_ingress_rule.alb_https: Creating...
+module.security.aws_vpc_security_group_ingress_rule.alb_https: Creation complete after 0s [id=sgr-0c8ae9b1ed3d02eb8]
+module.security.aws_vpc_security_group_ingress_rule.alb_http: Creating...
+module.network.aws_route_table.public: Creation complete after 2s [id=rtb-031a52b5fcbd9fd42]
+module.network.aws_security_group.nat: Creation complete after 3s [id=sg-0110724a4fc14d7b6]
+module.network.aws_vpc_security_group_ingress_rule.nat_from_private["10.18.11.0/24"]: Creating...
+module.network.aws_vpc_security_group_egress_rule.nat_out: Creating...
+module.security.aws_vpc_security_group_ingress_rule.alb_http: Creation complete after 1s [id=sgr-0bb2be0edc7a4dd94]
+module.network.aws_vpc_security_group_ingress_rule.nat_from_private["10.18.21.0/24"]: Creating...
+module.network.aws_vpc_security_group_ingress_rule.nat_from_private["10.18.11.0/24"]: Creation complete after 1s [id=sgr-0e7c3b733df170256]
+module.network.aws_vpc_security_group_ingress_rule.nat_from_private["10.18.20.0/24"]: Creating...
+module.network.aws_vpc_security_group_egress_rule.nat_out: Creation complete after 1s [id=sgr-012fcc5068e179049]
+module.network.aws_vpc_security_group_ingress_rule.nat_from_private["10.18.10.0/24"]: Creating...
+module.loadbalancer.aws_lb_target_group.ingress: Creation complete after 3s [id=arn:aws:elasticloadbalancing:us-east-1:758358555496:targetgroup/ci-zangar-boranbai-2356-tg/4c920cac8bdc3ecc]
+module.storage.module.bucket.terraform_data.bucket (local-exec): created bucket ci-zangar-boranbai-2356-files-758358555496
+module.storage.module.bucket.terraform_data.bucket: Creation complete after 9s [id=f26ac7d7-9e07-23d7-8118-44accba24494]
+module.storage.module.bucket.aws_s3_bucket_ownership_controls.this: Creating...
+module.storage.module.bucket.aws_s3_bucket_versioning.this: Creating...
+module.security.aws_security_group.app: Creation complete after 3s [id=sg-02baac7a8d3d2cad4]
+module.storage.module.bucket.aws_s3_bucket_public_access_block.this: Creating...
+module.security.aws_security_group.db: Creation complete after 3s [id=sg-01fa528a6cb658588]
+module.storage.module.bucket.aws_s3_bucket_server_side_encryption_configuration.this: Creating...
+module.security.aws_security_group.clickhouse: Creation complete after 3s [id=sg-0de801faf0ca68815]
+module.security.aws_vpc_security_group_ingress_rule.app_from_alb: Creating...
+module.network.aws_vpc_security_group_ingress_rule.nat_from_private["10.18.21.0/24"]: Creation complete after 0s [id=sgr-00ce8e004aec4564a]
+module.network.aws_subnet.db[0]: Creation complete after 4s [id=subnet-02626acbaf3c0928c]
+module.security.aws_vpc_security_group_ingress_rule.app_self: Creating...
+module.security.aws_vpc_security_group_egress_rule.alb_to_app: Creating...
+module.network.aws_vpc_security_group_ingress_rule.nat_from_private["10.18.20.0/24"]: Creation complete after 0s [id=sgr-01dd9759fa582e074]
+module.security.aws_vpc_security_group_egress_rule.app_out: Creating...
+module.network.aws_vpc_security_group_ingress_rule.nat_from_private["10.18.10.0/24"]: Creation complete after 1s [id=sgr-06d1c6282d13dddef]
+module.security.aws_vpc_security_group_ingress_rule.db_self: Creating...
+module.network.aws_subnet.public[0]: Creation complete after 5s [id=subnet-0cf764b126ceb32f4]
+module.security.aws_vpc_security_group_egress_rule.db_out: Creating...
+module.security.aws_vpc_security_group_ingress_rule.app_self: Creation complete after 1s [id=sgr-0a0dc670b206f9405]
+module.security.aws_vpc_security_group_ingress_rule.db_from_app: Creating...
+module.security.aws_vpc_security_group_ingress_rule.app_from_alb: Creation complete after 1s [id=sgr-0d3702ff361a3fbba]
+module.security.aws_vpc_security_group_ingress_rule.ch_from_app: Creating...
+module.security.aws_vpc_security_group_egress_rule.alb_to_app: Creation complete after 1s [id=sgr-0774acb60b649b82b]
+module.security.aws_vpc_security_group_egress_rule.ch_out: Creating...
+module.security.aws_vpc_security_group_egress_rule.app_out: Creation complete after 1s [id=sgr-09a05bb30b2d88b55]
+module.network.aws_network_acl.db: Creating...
+module.security.aws_vpc_security_group_ingress_rule.db_self: Creation complete after 0s [id=sgr-059bfab5095107ed8]
+module.network.aws_instance.nat: Creating...
+module.security.aws_vpc_security_group_egress_rule.db_out: Creation complete after 0s [id=sgr-008234fbb3feab40d]
+module.network.aws_route_table_association.public[1]: Creating...
+module.security.aws_vpc_security_group_ingress_rule.db_from_app: Creation complete after 0s [id=sgr-01d0a7c04180f2dbb]
+module.network.aws_route_table_association.public[0]: Creating...
+module.security.aws_vpc_security_group_ingress_rule.ch_from_app: Creation complete after 0s [id=sgr-0640e7afe0c34f159]
+module.loadbalancer.aws_lb.this: Creating...
+module.security.aws_vpc_security_group_egress_rule.ch_out: Creation complete after 0s [id=sgr-05ff921a4bf5a5222]
+module.storage.module.bucket.aws_s3_bucket_public_access_block.this: Creation complete after 1s [id=ci-zangar-boranbai-2356-files-758358555496]
+module.storage.module.bucket.aws_s3_bucket_policy.this: Creating...
+module.storage.module.bucket.aws_s3_bucket_ownership_controls.this: Creation complete after 1s [id=ci-zangar-boranbai-2356-files-758358555496]
+module.storage.module.bucket.aws_s3_bucket_server_side_encryption_configuration.this: Creation complete after 2s [id=ci-zangar-boranbai-2356-files-758358555496]
+module.network.aws_route_table_association.public[1]: Creation complete after 1s [id=rtbassoc-00777252447bfd2b8]
+module.network.aws_route_table_association.public[0]: Creation complete after 1s [id=rtbassoc-03a6a2643dddfdaa2]
+module.storage.module.bucket.aws_s3_bucket_policy.this: Creation complete after 1s [id=ci-zangar-boranbai-2356-files-758358555496]
+module.network.aws_network_acl.db: Creation complete after 2s [id=acl-084e3494ad7613bd3]
+module.network.aws_network_acl_rule.db_out["200"]: Creating...
+module.network.aws_network_acl_rule.db_in["110"]: Creating...
+module.network.aws_network_acl_rule.db_deny_in["191"]: Creating...
+module.network.aws_network_acl_rule.db_in["200"]: Creating...
+module.network.aws_network_acl_rule.db_out["121"]: Creating...
+module.network.aws_network_acl_rule.db_out["101"]: Creating...
+module.network.aws_network_acl_rule.db_deny_in["190"]: Creating...
+module.storage.module.bucket.aws_s3_bucket_versioning.this: Creation complete after 3s [id=ci-zangar-boranbai-2356-files-758358555496]
+module.network.aws_network_acl_rule.db_out["120"]: Creating...
+module.network.aws_network_acl_rule.db_out["121"]: Creation complete after 1s [id=nacl-1615073769]
+module.network.aws_network_acl_rule.db_in["121"]: Creating...
+module.network.aws_network_acl_rule.db_deny_in["190"]: Creation complete after 1s [id=nacl-3914892993]
+module.network.aws_network_acl_rule.db_out["210"]: Creating...
+module.network.aws_network_acl_rule.db_in["110"]: Creation complete after 1s [id=nacl-3009107372]
+module.network.aws_network_acl_rule.db_in["101"]: Creating...
+module.network.aws_network_acl_rule.db_out["200"]: Creation complete after 1s [id=nacl-4030413944]
+module.network.aws_network_acl_rule.db_in["120"]: Creating...
+module.network.aws_network_acl_rule.db_out["101"]: Creation complete after 1s [id=nacl-2357170038]
+module.network.aws_network_acl_rule.db_out["130"]: Creating...
+module.network.aws_network_acl_rule.db_out["120"]: Creation complete after 1s [id=nacl-2714422825]
+module.network.aws_network_acl_rule.db_out["131"]: Creating...
+module.network.aws_network_acl_rule.db_deny_in["191"]: Creation complete after 1s [id=nacl-1929235118]
+module.network.aws_network_acl_rule.db_out["100"]: Creating...
+module.network.aws_network_acl_rule.db_in["200"]: Creation complete after 1s [id=nacl-313305586]
+module.network.aws_network_acl_rule.db_in["111"]: Creating...
+module.network.aws_network_acl_rule.db_in["120"]: Creation complete after 0s [id=nacl-244398434]
+module.network.aws_network_acl_rule.db_in["100"]: Creating...
+module.network.aws_network_acl_rule.db_out["100"]: Creation complete after 1s [id=nacl-1307660470]
+module.network.aws_network_acl_rule.db_in["121"]: Creation complete after 1s [id=nacl-2503243021]
+module.network.aws_network_acl_rule.db_out["131"]: Creation complete after 1s [id=nacl-4225850758]
+module.network.aws_network_acl_rule.db_in["101"]: Creation complete after 1s [id=nacl-4117282886]
+module.storage.aws_s3_bucket_lifecycle_configuration.this: Creating...
+module.network.aws_network_acl_rule.db_out["130"]: Creation complete after 1s [id=nacl-980386374]
+module.network.aws_network_acl_rule.db_in["100"]: Creation complete after 1s [id=nacl-1858964521]
+module.network.aws_network_acl_rule.db_in["111"]: Creation complete after 1s [id=nacl-687741379]
+module.network.aws_network_acl_rule.db_out["210"]: Creation complete after 1s [id=nacl-1805545495]
+module.network.aws_instance.nat: Still creating... [00m10s elapsed]
+module.loadbalancer.aws_lb.this: Still creating... [00m10s elapsed]
+module.storage.aws_s3_bucket_lifecycle_configuration.this: Still creating... [00m10s elapsed]
+module.network.aws_instance.nat: Creation complete after 16s [id=i-0d4befaf47ae3644e]
+module.network.aws_route_table.private["db"]: Creating...
+module.network.aws_route_table.private["app"]: Creating...
+module.network.aws_route_table.private["db"]: Creation complete after 3s [id=rtb-03139001a5232fc71]
+module.network.aws_route_table.private["app"]: Creation complete after 3s [id=rtb-0c0030b8b4d5fe81d]
+module.network.aws_route_table_association.app[1]: Creating...
+module.network.aws_route_table_association.app[0]: Creating...
+module.network.aws_route_table_association.db[0]: Creating...
+module.network.aws_route_table_association.db[1]: Creating...
+module.network.aws_vpc_endpoint.s3: Creating...
+module.loadbalancer.aws_lb.this: Still creating... [00m20s elapsed]
+module.network.aws_route_table_association.db[0]: Creation complete after 1s [id=rtbassoc-094314d67c277436f]
+module.network.aws_route_table_association.app[0]: Creation complete after 1s [id=rtbassoc-0cce72ec88e1e7726]
+module.network.aws_route_table_association.app[1]: Creation complete after 1s [id=rtbassoc-0a0e7ff6c2bc2830e]
+module.network.aws_route_table_association.db[1]: Creation complete after 1s [id=rtbassoc-081049ec2e9f87fc7]
+module.storage.aws_s3_bucket_lifecycle_configuration.this: Still creating... [00m20s elapsed]
+module.network.aws_vpc_endpoint.s3: Creation complete after 9s [id=vpce-0c0aff671d118887d]
+module.cluster.data.aws_ssm_parameter.al2023: Reading...
+module.database.data.aws_ssm_parameter.al2023: Reading...
+module.database.data.aws_iam_role.lab: Reading...
+module.database.aws_backup_vault.this: Creating...
+module.database.aws_cloudwatch_log_group.db: Creating...
+module.database.aws_ebs_volume.mysql_data["replica"]: Creating...
+module.database.aws_ebs_volume.mysql_data["primary"]: Creating...
+module.cluster.data.aws_ssm_parameter.al2023: Read complete after 0s [id=/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64]
+module.database.data.aws_ssm_parameter.al2023: Read complete after 0s [id=/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64]
+module.cluster.aws_launch_template.server: Creating...
+module.cluster.aws_launch_template.agent: Creating...
+module.database.aws_launch_template.clickhouse: Creating...
+module.database.data.aws_iam_role.lab: Read complete after 0s [id=LabRole]
+module.database.aws_backup_vault.this: Creation complete after 1s [id=ci-zangar-boranbai-2356-vault]
+module.database.aws_backup_plan.this: Creating...
+module.database.aws_cloudwatch_log_group.db: Creation complete after 1s [id=/ci-zangar-boranbai-2356/db]
+module.monitoring.aws_cloudwatch_query_definition.db_errors: Creating...
+module.loadbalancer.aws_lb.this: Still creating... [00m30s elapsed]
+module.monitoring.aws_cloudwatch_query_definition.db_errors: Creation complete after 0s [id=8bb134ff-b04a-40c6-af02-56f7ec56a4c6]
+module.database.aws_backup_plan.this: Creation complete after 1s [id=6969db6c-e73c-4716-a836-c0c92f328bfa]
+module.storage.aws_s3_bucket_lifecycle_configuration.this: Still creating... [00m30s elapsed]
+module.cluster.aws_launch_template.agent: Creation complete after 7s [id=lt-01c159c813ba6f9dc]
+module.database.aws_launch_template.clickhouse: Creation complete after 7s [id=lt-0ba5c3d12fffc11eb]
+module.database.aws_instance.clickhouse: Creating...
+module.cluster.aws_launch_template.server: Creation complete after 7s [id=lt-0e1f4104179da116d]
+module.cluster.aws_instance.server: Creating...
+module.database.aws_ebs_volume.mysql_data["replica"]: Still creating... [00m10s elapsed]
+module.database.aws_ebs_volume.mysql_data["primary"]: Still creating... [00m10s elapsed]
+module.database.aws_ebs_volume.mysql_data["primary"]: Creation complete after 11s [id=vol-0d0c3d17813d94ebc]
+module.loadbalancer.aws_lb.this: Still creating... [00m40s elapsed]
+module.database.aws_ebs_volume.mysql_data["replica"]: Creation complete after 12s [id=vol-0e38744de604ee266]
+module.database.aws_backup_selection.mysql_data: Creating...
+module.database.aws_launch_template.mysql["primary"]: Creating...
+module.database.aws_launch_template.mysql["replica"]: Creating...
+module.database.aws_backup_selection.mysql_data: Creation complete after 1s [id=ba39e5b8-c684-4caf-a5be-ec5f4512bfa4]
+module.storage.aws_s3_bucket_lifecycle_configuration.this: Still creating... [00m40s elapsed]
+module.database.aws_instance.clickhouse: Still creating... [00m10s elapsed]
+module.cluster.aws_instance.server: Still creating... [00m10s elapsed]
+module.database.aws_launch_template.mysql["primary"]: Creation complete after 7s [id=lt-0f3469d7b16b9ed7c]
+module.database.aws_launch_template.mysql["replica"]: Creation complete after 7s [id=lt-0eb10429ac45814be]
+module.database.aws_instance.mysql["replica"]: Creating...
+module.database.aws_instance.mysql["primary"]: Creating...
+module.loadbalancer.aws_lb.this: Still creating... [00m50s elapsed]
+module.database.aws_instance.clickhouse: Creation complete after 16s [id=i-07e07ea39310ff93d]
+module.cluster.aws_instance.server: Creation complete after 16s [id=i-0f36888595b0da0ac]
+module.cluster.aws_autoscaling_group.agents: Creating...
+module.storage.aws_s3_bucket_lifecycle_configuration.this: Still creating... [00m50s elapsed]
+module.database.aws_instance.mysql["replica"]: Still creating... [00m10s elapsed]
+module.database.aws_instance.mysql["primary"]: Still creating... [00m10s elapsed]
+module.loadbalancer.aws_lb.this: Still creating... [01m00s elapsed]
+module.storage.aws_s3_bucket_lifecycle_configuration.this: Creation complete after 58s [id=ci-zangar-boranbai-2356-files-758358555496]
+module.cluster.aws_autoscaling_group.agents: Still creating... [00m10s elapsed]
+module.database.aws_instance.mysql["replica"]: Creation complete after 16s [id=i-0ea26ddf94e0e7074]
+module.database.aws_instance.mysql["primary"]: Creation complete after 16s [id=i-049a0756345515265]
+module.database.aws_volume_attachment.mysql_data["primary"]: Creating...
+module.database.aws_volume_attachment.mysql_data["replica"]: Creating...
+module.cluster.aws_autoscaling_group.agents: Creation complete after 13s [id=ci-zangar-boranbai-2356-asg-k3s-agents]
+module.cluster.aws_autoscaling_policy.cpu_target: Creating...
+module.cluster.aws_autoscaling_policy.cpu_target: Creation complete after 1s [id=ci-zangar-boranbai-2356-asg-cpu-target]
+module.loadbalancer.aws_lb.this: Still creating... [01m10s elapsed]
+module.database.aws_volume_attachment.mysql_data["primary"]: Still creating... [00m10s elapsed]
+module.database.aws_volume_attachment.mysql_data["replica"]: Still creating... [00m10s elapsed]
+module.loadbalancer.aws_lb.this: Still creating... [01m20s elapsed]
+module.database.aws_volume_attachment.mysql_data["primary"]: Still creating... [00m20s elapsed]
+module.database.aws_volume_attachment.mysql_data["replica"]: Still creating... [00m20s elapsed]
+module.database.aws_volume_attachment.mysql_data["replica"]: Creation complete after 22s [id=vai-2831828473]
+module.database.aws_volume_attachment.mysql_data["primary"]: Creation complete after 23s [id=vai-854090449]
+module.loadbalancer.aws_lb.this: Still creating... [01m30s elapsed]
+module.loadbalancer.aws_lb.this: Still creating... [01m40s elapsed]
+module.loadbalancer.aws_lb.this: Still creating... [01m50s elapsed]
+module.loadbalancer.aws_lb.this: Still creating... [02m00s elapsed]
+module.loadbalancer.aws_lb.this: Still creating... [02m10s elapsed]
+module.loadbalancer.aws_lb.this: Still creating... [02m20s elapsed]
+module.loadbalancer.aws_lb.this: Creation complete after 2m25s [id=arn:aws:elasticloadbalancing:us-east-1:758358555496:loadbalancer/app/ci-zangar-boranbai-2356-alb/325091c8cd16ff3c]
+module.monitoring.aws_cloudwatch_dashboard.app: Creating...
+module.monitoring.aws_cloudwatch_metric_alarm.alb_5xx: Creating...
+module.monitoring.aws_cloudwatch_metric_alarm.p95_latency: Creating...
+module.monitoring.aws_cloudwatch_metric_alarm.unhealthy_targets: Creating...
+module.loadbalancer.aws_lb_listener.http: Creating...
+module.loadbalancer.aws_lb_listener.https: Creating...
+module.monitoring.aws_cloudwatch_dashboard.app: Creation complete after 1s [id=ci-zangar-boranbai-2356-app]
+module.monitoring.aws_cloudwatch_metric_alarm.p95_latency: Creation complete after 2s [id=ci-zangar-boranbai-2356-p95-latency]
+module.monitoring.aws_cloudwatch_metric_alarm.unhealthy_targets: Creation complete after 2s [id=ci-zangar-boranbai-2356-unhealthy-targets]
+module.monitoring.aws_cloudwatch_metric_alarm.alb_5xx: Creation complete after 2s [id=ci-zangar-boranbai-2356-alb-5xx]
+module.monitoring.aws_cloudwatch_dashboard.infra: Creating...
+module.loadbalancer.aws_lb_listener.http: Creation complete after 2s [id=arn:aws:elasticloadbalancing:us-east-1:758358555496:listener/app/ci-zangar-boranbai-2356-alb/325091c8cd16ff3c/26cd5e06041fa307]
+module.loadbalancer.aws_lb_listener.https: Creation complete after 2s [id=arn:aws:elasticloadbalancing:us-east-1:758358555496:listener/app/ci-zangar-boranbai-2356-alb/325091c8cd16ff3c/9efb1feea0a2ab7c]
+module.monitoring.aws_cloudwatch_dashboard.infra: Creation complete after 0s [id=ci-zangar-boranbai-2356-infra]
+Releasing state lock. This may take a few moments...
+
+Apply complete! Resources: 123 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+alb_url = "https://ci-zangar-boranbai-2356-alb-465617439.us-east-1.elb.amazonaws.com"
+bucket_name = "ci-zangar-boranbai-2356-files-758358555496"
+cluster = {
+  "asg_name" = "ci-zangar-boranbai-2356-asg-k3s-agents"
+  "server_id" = "i-0f36888595b0da0ac"
+  "server_ip" = "10.18.10.10"
+}
+database = {
+  "clickhouse_ip" = "10.18.20.20"
+  "instance_ids" = {
+    "clickhouse" = "i-07e07ea39310ff93d"
+    "mysql_primary" = "i-049a0756345515265"
+    "mysql_replica" = "i-0ea26ddf94e0e7074"
+  }
+  "mysql_primary_ip" = "10.18.20.10"
+  "mysql_replica_ip" = "10.18.21.10"
+}
+ecr_repository_url = "758358555496.dkr.ecr.us-east-1.amazonaws.com/ci-zangar-boranbai-2356/app"
+monitoring = {
+  "alarms" = [
+    "ci-zangar-boranbai-2356-cpu-high",
+    "ci-zangar-boranbai-2356-alb-5xx",
+    "ci-zangar-boranbai-2356-unhealthy-targets",
+    "ci-zangar-boranbai-2356-p95-latency",
+    "ci-zangar-boranbai-2356-mysql-replication-lag",
+    "ci-zangar-boranbai-2356-db-unreachable-from-app",
+  ]
+  "app_log_group" = "/ci-zangar-boranbai-2356/app"
+  "dashboards" = [
+    "ci-zangar-boranbai-2356-app",
+    "ci-zangar-boranbai-2356-infra",
+  ]
+  "sns_topic_arn" = "arn:aws:sns:us-east-1:758358555496:ci-zangar-boranbai-2356-alerts"
+}
+nat_instance_id = "i-0d4befaf47ae3644e"
+secret_names = [
+  "ci-zangar-boranbai-2356/db",
+  "ci-zangar-boranbai-2356/app",
+  "ci-zangar-boranbai-2356/k3s-token",
+]
+subnet_plan = {
+  "app" = {
+    "us-east-1a" = "10.18.10.0/24"
+    "us-east-1b" = "10.18.11.0/24"
+  }
+  "db" = {
+    "us-east-1a" = "10.18.20.0/24"
+    "us-east-1b" = "10.18.21.0/24"
+  }
+  "public" = {
+    "us-east-1a" = "10.18.0.0/24"
+    "us-east-1b" = "10.18.1.0/24"
+  }
+}
+vpc_id = "vpc-040028f1346d61db0"
