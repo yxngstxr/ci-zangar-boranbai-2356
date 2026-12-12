@@ -1,0 +1,55 @@
+# Alarm drill after the full rebuild: (1) mysqld stopped on the primary 5 min, (2) CPU burn on the k3s agents 8 min
+# probe: GET /api/items through the ALB, ~4 req/s, from the k3s server
+09:24:40Z before: alb-5xx=OK cpu-high=OK db-unreachable-from-app=OK mysql-replication-lag=OK p95-latency=OK unhealthy-targets=OK 
+09:25:35Z FAILURE 1: systemctl stop mysqld on i-049a0756345515265; FAILURE 2: CPU burn on agents i-06d3fff33377552cd	i-0194cd6ede94b4c20	i-017b38e9e8c2e2f71
+inactive
+	
+09:26:56Z minute 1: HTTP codes so far:     178 200      54 500     242 503 	
+09:27:10Z   alarms: alb-5xx=OK cpu-high=OK db-unreachable-from-app=OK mysql-replication-lag=OK p95-latency=OK unhealthy-targets=OK 
+09:28:13Z minute 2: HTTP codes so far:     178 200      54 500     524 503 	
+09:28:26Z   alarms: alb-5xx=OK cpu-high=ALARM db-unreachable-from-app=ALARM mysql-replication-lag=OK p95-latency=OK unhealthy-targets=OK 
+09:29:29Z minute 3: HTTP codes so far:       1 000     178 200      54 500      13 502     778 503 	
+09:29:41Z   alarms: alb-5xx=ALARM cpu-high=ALARM db-unreachable-from-app=ALARM mysql-replication-lag=ALARM p95-latency=OK unhealthy-targets=OK 
+09:30:45Z minute 4: HTTP codes so far:       1 000     178 200      54 500      83 502     986 503 	
+09:30:56Z   alarms: alb-5xx=ALARM cpu-high=ALARM db-unreachable-from-app=ALARM mysql-replication-lag=ALARM p95-latency=OK unhealthy-targets=OK 
+09:31:59Z minute 5: HTTP codes so far:       1 000     178 200      54 500      83 502    1263 503 	
+09:32:11Z   alarms: alb-5xx=ALARM cpu-high=ALARM db-unreachable-from-app=ALARM mysql-replication-lag=ALARM p95-latency=OK unhealthy-targets=ALARM 
+09:32:14Z RECOVERY 1: systemctl start mysqld
+active
+	
+09:33:25Z recovery minute 1: alarms: alb-5xx=ALARM cpu-high=ALARM db-unreachable-from-app=ALARM mysql-replication-lag=ALARM p95-latency=OK unhealthy-targets=ALARM 
+09:34:32Z recovery minute 2: alarms: alb-5xx=ALARM cpu-high=ALARM db-unreachable-from-app=OK mysql-replication-lag=OK p95-latency=OK unhealthy-targets=ALARM 
+09:35:38Z recovery minute 3: alarms: alb-5xx=ALARM cpu-high=ALARM db-unreachable-from-app=OK mysql-replication-lag=OK p95-latency=OK unhealthy-targets=ALARM 
+09:36:44Z recovery minute 4: alarms: alb-5xx=ALARM cpu-high=OK db-unreachable-from-app=OK mysql-replication-lag=OK p95-latency=OK unhealthy-targets=OK 
+09:37:51Z recovery minute 5: alarms: alb-5xx=ALARM cpu-high=OK db-unreachable-from-app=OK mysql-replication-lag=OK p95-latency=OK unhealthy-targets=OK 
+09:38:58Z recovery minute 6: alarms: alb-5xx=ALARM cpu-high=OK db-unreachable-from-app=OK mysql-replication-lag=OK p95-latency=OK unhealthy-targets=OK 
+09:40:03Z recovery minute 7: alarms: alb-5xx=ALARM cpu-high=OK db-unreachable-from-app=OK mysql-replication-lag=OK p95-latency=OK unhealthy-targets=OK 
+09:41:10Z recovery minute 8: alarms: alb-5xx=ALARM cpu-high=OK db-unreachable-from-app=OK mysql-replication-lag=OK p95-latency=OK unhealthy-targets=OK 
+09:42:18Z recovery minute 9: alarms: alb-5xx=OK cpu-high=OK db-unreachable-from-app=OK mysql-replication-lag=OK p95-latency=OK unhealthy-targets=OK 
+09:42:39Z final readyz: {"ready":true,"checks":{"db":true,"storage":true}}
+--- history alb-5xx
+2026-12-12T14:41:54.126000+05:00	Alarm updated from ALARM to OK
+2026-12-12T14:28:54.124000+05:00	Alarm updated from OK to ALARM
+2026-12-12T14:00:54.124000+05:00	Alarm updated from INSUFFICIENT_DATA to OK
+2026-12-12T12:02:38.977000+05:00	Alarm updated from ALARM to OK
+--- history cpu-high
+2026-12-12T14:36:27.825000+05:00	Alarm updated from ALARM to OK
+2026-12-12T14:27:27.757000+05:00	Alarm updated from OK to ALARM
+2026-12-12T14:19:27.756000+05:00	Alarm updated from ALARM to OK
+2026-12-12T14:16:27.758000+05:00	Alarm updated from OK to ALARM
+--- history db-unreachable-from-app
+2026-12-12T14:33:58.898000+05:00	Alarm updated from ALARM to OK
+2026-12-12T14:27:58.899000+05:00	Alarm updated from OK to ALARM
+2026-12-12T13:58:58.899000+05:00	Alarm updated from INSUFFICIENT_DATA to OK
+2026-12-12T11:55:35.669000+05:00	Alarm updated from ALARM to OK
+--- history mysql-replication-lag
+2026-12-12T14:34:15.423000+05:00	Alarm updated from ALARM to OK
+2026-12-12T14:29:15.421000+05:00	Alarm updated from OK to ALARM
+2026-12-12T14:02:15.422000+05:00	Alarm updated from ALARM to OK
+2026-12-12T14:01:15.429000+05:00	Alarm updated from OK to ALARM
+--- history unhealthy-targets
+2026-12-12T14:35:59.232000+05:00	Alarm updated from ALARM to OK
+2026-12-12T14:30:59.231000+05:00	Alarm updated from OK to ALARM
+2026-12-12T14:19:59.232000+05:00	Alarm updated from ALARM to OK
+2026-12-12T14:18:59.232000+05:00	Alarm updated from OK to ALARM
+# done 09:42:55Z

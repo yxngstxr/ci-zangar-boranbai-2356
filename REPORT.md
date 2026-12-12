@@ -169,7 +169,8 @@ scheduled or predictive scaling. Pods: HPA 50 % CPU, floor 2 (one per zone), cei
 on ASG average CPU 50 %, min 2 / max 4. Scale-in is slow on purpose, so a short dip does not remove capacity.
 
 **Load test** (k6 from a temporary VM inside the VPC, [loadtest/k6.js](loadtest/k6.js)): ramp to 150 VUs, 12 min.
-Result: 164,476 requests, 0 errors, p95 72 ms. Pods 2 → 8 → 2 and nodes 2 → 3 → 2/4 in
+Result on the rebuilt stack: 161,326 requests, 0 failed, p95 109 ms, 224 req/s. Pods 2 → 8 → 2 and nodes 2 → 3 (target tracking at 09:14Z) in
+[m7-loadtest-scaling.txt](docs/evidence/m7-loadtest-scaling.txt); first run before the rebuild: 164,476 requests, p95 72 ms, scale-in 4 → 2 in
 [m6-loadtest-scaling.txt](docs/evidence/m6-loadtest-scaling.txt) and [m6-node-scaling.txt](docs/evidence/m6-node-scaling.txt).
 
 ![scaling](docs/screenshots/s05-loadtest-dashboard.png)
@@ -289,9 +290,10 @@ because no domain is available in the lab; with a domain the same listener would
 - **Alerts (6):** cpu-high (>60 %), alb-5xx (>10 per min), unhealthy-targets, p95-latency (>1 s), mysql-replication-lag
   (>120 s), db-unreachable-from-app. Notification: SNS e-mail topic (subscription pending confirmation because the
   confirmation e-mail never arrived; firing and recovery are shown in CloudWatch alarm history).
-- **Firing and resolving:** CPU alarm OK → ALARM → OK ([m6-alarm-cpu.txt](docs/evidence/m6-alarm-cpu.txt)); database outage drill:
-  alb-5xx, db-unreachable, replication-lag and unhealthy-targets all fired and cleared
-  ([m6-alarm-db-outage.txt](docs/evidence/m6-alarm-db-outage.txt)).
+- **Firing and resolving (after the rebuild):** [m7-alarm-drill.txt](docs/evidence/m7-alarm-drill.txt): MySQL stopped 5 min on the primary and CPU burn on the agents.
+  cpu-high, db-unreachable-from-app, alb-5xx, mysql-replication-lag and unhealthy-targets all went OK → ALARM and back to OK
+  (alarm History shows each transition; cpu-high also fired under the k6 load at 09:16Z). During the outage the ALB returned 503 for
+  the requests that hit unready pods. Earlier drills: [m6-alarm-cpu.txt](docs/evidence/m6-alarm-cpu.txt), [m6-alarm-db-outage.txt](docs/evidence/m6-alarm-db-outage.txt).
 - **Centralized logs:** Fluent Bit DaemonSet → `/ci-zangar-boranbai-2356/app`; CloudWatch agent on DB VMs → `/ci-zangar-boranbai-2356/db`
   (MySQL error and slow logs, ClickHouse logs). Saved Logs Insights queries are created by Terraform
   (`follow-one-request-id`, `app-errors-5xx`, `slowest-routes`, `database-errors`). Following one `request_id`
