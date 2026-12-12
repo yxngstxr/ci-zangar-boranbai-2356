@@ -139,7 +139,7 @@ data:
         ]
         delta = {"requests": 0.0, "errors": 0.0, "lat_sum": 0.0, "lat_count": 0.0}
         db_up, items = [], []
-        for p in ready:
+        for p in running:  # not only ready pods: when the DB is down the pods are unready but db_up=0 must be reported
             name, ip = p["metadata"]["name"], p["status"].get("podIP")
             try:
                 cur, gauges = scrape(ip)
