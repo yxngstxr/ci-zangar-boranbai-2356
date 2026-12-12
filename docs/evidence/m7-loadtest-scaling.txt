@@ -1,0 +1,21 @@
+# Scaling during the k6 load test after the full rebuild (k6 09:06:52Z - 09:18:52Z, up to 120 VUs, 161,326 requests, 0 failed, p95 109 ms)
+# Source: CloudWatch CI/K3s metrics published by the metrics-publisher pod (1-minute maximum); ASG 2 -> 3 nodes at 09:14Z (target tracking)
+# time(UTC)  HPA cpu/target  pods(current/desired)  k8s nodes ready
+09:05Z      3%/50%        2/2                   3
+09:06Z      4%/50%        2/2                   3
+09:07Z      34%/50%        2/2                   3
+09:08Z      91%/50%        4/6                   3
+09:09Z      84%/50%        8/8                   3
+09:10Z      130%/50%        8/8                   3
+09:11Z      195%/50%        8/8                   3
+09:12Z      229%/50%        8/8                   3
+09:13Z      228%/50%        8/8                   3
+09:14Z      229%/50%        8/8                   3
+09:15Z      223%/50%        8/8                   3
+09:16Z      231%/50%        8/8                   4
+09:17Z      236%/50%        8/8                   4
+09:18Z      152%/50%        8/8                   4
+09:19Z      3%/50%        8/8                   4
+09:20Z      3%/50%        8/8                   4
+09:21Z      4%/50%        2/2                   4
+09:22Z      4%/50%        2/2                   4
