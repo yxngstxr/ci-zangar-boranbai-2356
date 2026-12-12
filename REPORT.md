@@ -79,6 +79,10 @@ Eight ADRs in [docs/adr](docs/adr). Each follows Context → Decision → Altern
 | [0007](docs/adr/0007-ci-aws-credentials.md) | lab session credentials in GitHub Secrets | OIDC role (cannot create IAM in the lab) |
 | [0008](docs/adr/0008-cloudwatch-monitoring.md) | CloudWatch + publisher pod + Fluent Bit | Prometheus/Grafana stack (RAM on t3.small) |
 
+**Application served through the ALB over HTTPS**
+
+![Application served through the ALB over HTTPS](docs/screenshots/s05-app-browser.png)
+
 ## 3. Networking
 
 Evidence: [docs/evidence/m7-network.txt](docs/evidence/m7-network.txt).
@@ -93,6 +97,14 @@ Evidence: [docs/evidence/m7-network.txt](docs/evidence/m7-network.txt).
 | db-b | us-east-1b | 10.18.21.0/24 | 0.0.0.0/0 → NAT instance |
 
 The private route tables also hold the S3 gateway endpoint (free), so S3 traffic does not go through the NAT.
+
+**VPC resource map**
+
+![VPC resource map](docs/screenshots/s03-vpc-map.png)
+
+**Private app route table**
+
+![Private app route table](docs/screenshots/s03-route-tables.png)
 
 ### Security groups (rule → source → port → why)
 
@@ -109,6 +121,10 @@ The private route tables also hold the S3 gateway endpoint (free), so S3 traffic
 
 No rule has port 22: remote access is only through SSM Session/Run Command (0 rules, see evidence).
 
+**DB security group inbound rules**
+
+![DB security group inbound rules](docs/screenshots/s03-security-groups.png)
+
 ### Second layer: NACL
 
 `nacl-db` allows 3306 and 8123 only from the app subnets (and 3306 between db subnets for replication),
@@ -116,13 +132,20 @@ has explicit `deny` for 3306/8123 from everywhere else, and allows ephemeral por
 Why: a security group is stateful and attached to an instance; the NACL is a subnet-level backstop that
 still protects the DB if someone later attaches a permissive security group by mistake.
 
+**DB subnets NACL**
+
+![DB subnets NACL](docs/screenshots/s03-nacl.png)
+
 ### Evidence: DB port unreachable from the internet and from the public tier
 
 [docs/evidence/m3-db-unreachable.txt](docs/evidence/m3-db-unreachable.txt) and
 [m3-open-ports-after.txt](docs/evidence/m3-open-ports-after.txt). The DB VMs have no public IP
 (`none` in m7-network.txt), and a connection attempt from outside the app tier times out.
 
-![nmap/timeouts](docs/screenshots/s03-db-unreachable.png)
+
+**DB ports unreachable from the public tier, DB VMs without public IP**
+
+![DB ports unreachable from the public tier, DB VMs without public IP](docs/screenshots/s03-db-unreachable.png)
 
 ## 4. Compute, Linux and the Kubernetes cluster
 
@@ -136,11 +159,26 @@ backups and the lag publisher run as the unprivileged `dbbackup` user with a 040
 off. `ss -tulpn` after closing ports: MySQL only 3306; ClickHouse only 8123 and 9000
 ([m3-open-ports-after.txt](docs/evidence/m3-open-ports-after.txt)). No public SSH: access via SSM.
 
+**EC2 instances**
+
+![EC2 instances](docs/screenshots/s04-instances.png)
+
+**Launch template: IMDSv2 and instance profile**
+
+![Launch template: IMDSv2 and instance profile](docs/screenshots/s04-launch-template.png)
+
+**Listening ports on the database VMs**
+
+![Listening ports on the database VMs](docs/screenshots/s03-ss-tulpn.png)
+
 **Cluster.** k3s: one server in app-a, agents in an Auto Scaling group (min 2, max 4) across app-a and app-b,
 joined with a token from Secrets Manager. Nodes per zone: see [m7-lb-cluster.txt](docs/evidence/m7-lb-cluster.txt)
 (`kubectl get nodes -L topology.kubernetes.io/zone`).
 
-![nodes per zone](docs/screenshots/s04-nodes-zones.png)
+
+**Nodes per zone**
+
+![Nodes per zone](docs/screenshots/s04-nodes-zones.png)
 
 **Workload** ([k8s/20-deployment.yaml](k8s/20-deployment.yaml)): 2 replicas, requests/limits set, liveness `/healthz` and
 readiness `/readyz` probes, `runAsNonRoot`, read-only root filesystem, dropped capabilities, seccomp RuntimeDefault,
@@ -150,9 +188,17 @@ deploy script from Secrets Manager (never in git).
 
 **HPA** target 50 % CPU, 2-8 pods ([k8s/40-hpa-pdb.yaml](k8s/40-hpa-pdb.yaml)).
 
+**Pods, nodes and HPA**
+
+![Pods, nodes and HPA](docs/screenshots/s04-pods-hpa.png)
+
 **Rolling update + rollback.** `maxUnavailable: 0`: no failed requests during a rollout
 ([m4-rolling-update.txt](docs/evidence/m4-rolling-update.txt)). `kubectl rollout history` and rollback:
 [m4-rollback.txt](docs/evidence/m4-rollback.txt), [m5-rollback.txt](docs/evidence/m5-rollback.txt) (`rollback.sh`, 33 s).
+
+**Rollout history**
+
+![Rollout history](docs/screenshots/s04-rollout-history.png)
 
 **Node / zone failure drills.**
 - Node drain: [m4-node-drain-drill.txt](docs/evidence/m4-node-drain-drill.txt).
@@ -164,18 +210,57 @@ deploy script from Secrets Manager (never in git).
 nodes on 30080, health check `/readyz` every 15 s, healthy threshold 2, unhealthy threshold 3
 ([m7-lb-cluster.txt](docs/evidence/m7-lb-cluster.txt)).
 
+**ALB listeners**
+
+![ALB listeners](docs/screenshots/s05-alb.png)
+
+**Targets healthy**
+
+![Targets healthy](docs/screenshots/s05-target-group.png)
+
+**Health check settings**
+
+![Health check settings](docs/screenshots/s05-target-group-health.png)
+
+**Listeners, health check and target health (CLI)**
+
+![Listeners, health check and target health (CLI)](docs/screenshots/s05-listeners.png)
+
 **Scaling policy and why it fits `steady` traffic.** Steady load means a small, constant baseline and no need for
 scheduled or predictive scaling. Pods: HPA 50 % CPU, floor 2 (one per zone), ceiling 8. Nodes: target-tracking policy
 on ASG average CPU 50 %, min 2 / max 4. Scale-in is slow on purpose, so a short dip does not remove capacity.
+
+**ASG target-tracking policy**
+
+![ASG target-tracking policy](docs/screenshots/s05-asg-policy.png)
+
+**Scaling policy (CLI)**
+
+![Scaling policy (CLI)](docs/screenshots/s05-scaling-policies.png)
+
+**ASG activity: scale out and scale in**
+
+![ASG activity: scale out and scale in](docs/screenshots/s05-asg.png)
 
 **Load test** (k6 from a temporary VM inside the VPC, [loadtest/k6.js](loadtest/k6.js)): ramp to 150 VUs, 12 min.
 Result on the rebuilt stack: 161,326 requests, 0 failed, p95 109 ms, 224 req/s. Pods 2 → 8 → 2 and nodes 2 → 3 (target tracking at 09:14Z) in
 [m7-loadtest-scaling.txt](docs/evidence/m7-loadtest-scaling.txt); first run before the rebuild: 164,476 requests, p95 72 ms, scale-in 4 → 2 in
 [m6-loadtest-scaling.txt](docs/evidence/m6-loadtest-scaling.txt) and [m6-node-scaling.txt](docs/evidence/m6-node-scaling.txt).
 
-![scaling](docs/screenshots/s05-loadtest-dashboard.png)
+
+**HPA and node scaling during the k6 test**
+
+![HPA and node scaling during the k6 test](docs/screenshots/s05-loadtest.png)
+
+**Infrastructure dashboard during the tests**
+
+![Infrastructure dashboard during the tests](docs/screenshots/s05-loadtest-dashboard.png)
 
 **Self-healing:** pod kill and node VM terminate (replacement node Ready in about 3 min 10 s), [m4-self-healing.txt](docs/evidence/m4-self-healing.txt).
+
+**Self-healing drill**
+
+![Self-healing drill](docs/screenshots/s05-self-healing.png)
 
 **HTTPS:** self-signed certificate generated by Terraform and imported to ACM (ADR 0004). Browsers warn
 because no domain is available in the lab; with a domain the same listener would use an ACM-issued certificate.
@@ -191,6 +276,38 @@ because no domain is available in the lab; with a domain the same listener would
 - DB data disks are separate gp3 volumes (10 GB, encrypted) mounted at `/var/lib/mysql`, not the OS disk.
   Snapshot schedule: AWS Backup plan `hourly-ebs-snapshots`, `cron(0 * ? * * *)`, retention 7 days
   ([m3-scheduled-backups.txt](docs/evidence/m3-scheduled-backups.txt)).
+
+**Bucket versioning**
+
+![Bucket versioning](docs/screenshots/s06-s3-properties.png)
+
+**Block Public Access and bucket policy**
+
+![Block Public Access and bucket policy](docs/screenshots/s06-s3-permissions.png)
+
+**Lifecycle rules**
+
+![Lifecycle rules](docs/screenshots/s06-lifecycle.png)
+
+**Presigned URL works, then expires**
+
+![Presigned URL works, then expires](docs/screenshots/s06-presigned.png)
+
+**Encrypted database data volume**
+
+![Encrypted database data volume](docs/screenshots/s06-ebs.png)
+
+**AWS Backup plan**
+
+![AWS Backup plan](docs/screenshots/s06-backup.png)
+
+**Recovery points**
+
+![Recovery points](docs/screenshots/s06-recovery-points.png)
+
+**Hourly MySQL dumps in S3**
+
+![Hourly MySQL dumps in S3](docs/screenshots/s06-s3-backups.png)
 
 ## 7. Self-hosted database
 
@@ -215,6 +332,30 @@ because no domain is available in the lab; with a domain the same listener would
   $18/month vs $29 for RDS Multi-AZ, but backups, patching, failover and monitoring become my work. I accept this
   for the budget and the learning goal; in production with a small team I would choose RDS.
 
+**Replication status on the replica**
+
+![Replication status on the replica](docs/screenshots/s07-replication.png)
+
+**Denied actions for the limited roles**
+
+![Denied actions for the limited roles](docs/screenshots/s07-roles-denials.png)
+
+**Password policy rejects weak passwords**
+
+![Password policy rejects weak passwords](docs/screenshots/s07-weak-password.png)
+
+**Restore test**
+
+![Restore test](docs/screenshots/s07-restore.png)
+
+**Failover drill: promotion**
+
+![Failover drill: promotion](docs/screenshots/s07-failover.png)
+
+**Failover drill: writes on the new primary**
+
+![Failover drill: writes on the new primary](docs/screenshots/s07-failover-after.png)
+
 ## 8. Identity and secrets
 
 - **Roles.** The lab does not allow creating IAM roles; every VM uses `LabInstanceProfile`. The least-privilege
@@ -233,6 +374,14 @@ because no domain is available in the lab; with a domain the same listener would
   keys expire every session; in a real account replace them with an OIDC role (no stored keys). Rotation was not
   automated in this project (stretch goal not done).
 
+**Secrets Manager (values not shown)**
+
+![Secrets Manager (values not shown)](docs/screenshots/s08-secrets.png)
+
+**All VMs managed through SSM, no SSH**
+
+![All VMs managed through SSM, no SSH](docs/screenshots/s08-ssm-nodes.png)
+
 ## 9. Containers and CI/CD
 
 - **Image:** multi-stage [Dockerfile](Dockerfile), slim Python base, non-root uid 10001, no build tools in the final stage,
@@ -241,13 +390,47 @@ because no domain is available in the lab; with a domain the same listener would
   pip-audit) → secret-scan (gitleaks) → iac (terraform fmt/validate, Trivy config) → build (Trivy image scan, push) →
   deploy (SSM, smoke test, auto rollback). Runs: [m5-pipeline-runs.txt](docs/evidence/m5-pipeline-runs.txt).
 
-![green run](docs/screenshots/s09-green-run.png)
-![blocked run](docs/screenshots/s09-blocked-run.png)
+
+**Green pipeline run**
+
+![Green pipeline run](docs/screenshots/s09-green-run.png)
+
+**Run blocked by secret scan**
+
+![Run blocked by secret scan](docs/screenshots/s09-blocked-run.png)
+
+**First run: invalid workflow file**
+
+![First run: invalid workflow file](docs/screenshots/s09-failed-yaml.png)
+
+**gitleaks: no leaks found**
+
+![gitleaks: no leaks found](docs/screenshots/s09-gitleaks-log.png)
+
+**Trivy image scan summary**
+
+![Trivy image scan summary](docs/screenshots/s09-trivy-log.png)
+
+**ECR: immutable tags, scan on push**
+
+![ECR: immutable tags, scan on push](docs/screenshots/s09-ecr-summary.png)
+
+**Images tagged with git SHA**
+
+![Images tagged with git SHA](docs/screenshots/s09-ecr.png)
+
+**ECR repository settings (CLI)**
+
+![ECR repository settings (CLI)](docs/screenshots/s09-ecr-scan.png)
 
 - **Deploy and rollback:** `scripts/deploy.sh` through SSM Run Command on the k3s server; rollback evidence in
   [m5-rollback.txt](docs/evidence/m5-rollback.txt).
 - **How CI authenticates:** session credentials from the Learner Lab stored as 3 GitHub Secrets and refreshed after
   each lab start. OIDC would be better (no stored keys) but the lab cannot create the IAM provider and role ([ADR 0007](docs/adr/0007-ci-aws-credentials.md)).
+
+**CI secrets (names only)**
+
+![CI secrets (names only)](docs/screenshots/s09-github-secrets.png)
 
 ## 10. Security checks — findings table
 
@@ -282,14 +465,22 @@ because no domain is available in the lab; with a domain the same listener would
 - **Reproducibility:** `terraform destroy` + `terraform apply` timings in [docs/evidence/timings.txt](docs/evidence/timings.txt):
   Full rebuild on 2026-12-12 (123 resources): `terraform destroy` **4 min 47 s**, `terraform apply` **2 min 53 s**, both exit 0 ([timings](docs/evidence/m7-destroy-apply-timing.txt), [destroy log](docs/evidence/m7-destroy.log), [apply log](docs/evidence/m7-apply.log)). After the apply the ECR repository is empty, so CI builds and pushes the image again and deploys it; the application is then served again through the new ALB. Earlier rebuild of the M2 stack: destroy 1:26, apply 1:30.
 
+**Repository layout**
+
+![Repository layout](docs/screenshots/s11-repo-tree.png)
+
+**destroy / apply timing**
+
+![destroy / apply timing](docs/screenshots/s13-timings.png)
+
 ## 12. Monitoring and logging
 
 - **Dashboards** (CloudWatch): `ci-zangar-boranbai-2356-app` (request rate, errors, latency, ALB, pods/HPA, logs) and
   `ci-zangar-boranbai-2356-infra` (ASG CPU and instances, nodes Ready, node memory and CPU, pod restarts, DB CPU,
   MySQL connections, replication lag, data-disk use, NAT CPU, DB logs, alarm state).
 - **Alerts (6):** cpu-high (>60 %), alb-5xx (>10 per min), unhealthy-targets, p95-latency (>1 s), mysql-replication-lag
-  (>120 s), db-unreachable-from-app. Notification: SNS e-mail topic (subscription pending confirmation because the
-  confirmation e-mail never arrived; firing and recovery are shown in CloudWatch alarm history).
+  (>120 s), db-unreachable-from-app. Notification: SNS e-mail topic (subscription confirmed, alarm e-mails received;
+  firing and recovery are also shown in CloudWatch alarm history).
 - **Firing and resolving (after the rebuild):** [m7-alarm-drill.txt](docs/evidence/m7-alarm-drill.txt): MySQL stopped 5 min on the primary and CPU burn on the agents.
   cpu-high, db-unreachable-from-app, alb-5xx, mysql-replication-lag and unhealthy-targets all went OK → ALARM and back to OK
   (alarm History shows each transition; cpu-high also fired under the k6 load at 09:16Z). During the outage the ALB returned 503 for
@@ -299,14 +490,60 @@ because no domain is available in the lab; with a domain the same listener would
   (`follow-one-request-id`, `app-errors-5xx`, `slowest-routes`, `database-errors`). Following one `request_id`
   through the system: [m6-logs-insights.txt](docs/evidence/m6-logs-insights.txt).
 
-![dashboard](docs/screenshots/s12-dashboard-app.png)
-![alarms](docs/screenshots/s12-alarms.png)
+
+**Application dashboard**
+
+![Application dashboard](docs/screenshots/s12-dashboard-app.png)
+
+**Infrastructure dashboard**
+
+![Infrastructure dashboard](docs/screenshots/s12-dashboard-infra.png)
+
+**Alarms**
+
+![Alarms](docs/screenshots/s12-alarms.png)
+
+**alb-5xx alarm history: OK -> ALARM -> OK**
+
+![alb-5xx alarm history: OK -> ALARM -> OK](docs/screenshots/s12-alarm-detail.png)
+
+**Alarm transitions (CLI)**
+
+![Alarm transitions (CLI)](docs/screenshots/s12-alarm-history.png)
+
+**SNS e-mail subscription (address blurred)**
+
+![SNS e-mail subscription (address blurred)](docs/screenshots/s12-sns.png)
+
+**Alarm e-mail received**
+
+![Alarm e-mail received](docs/screenshots/s12-alarm-email.png)
+
+**Application log group**
+
+![Application log group](docs/screenshots/s12-log-groups.png)
+
+**Database log group**
+
+![Database log group](docs/screenshots/s12-log-groups-db.png)
+
+**Saved Logs Insights queries**
+
+![Saved Logs Insights queries](docs/screenshots/s12-saved-queries.png)
+
+**Following one request_id**
+
+![Following one request_id](docs/screenshots/s12-logs-request-id.png)
 
 ## 13. High availability, Well-Architected and cost
 
 **Zone-failure drill results:** see section 4 and [m7-zone-failure-drill.txt](docs/evidence/m7-zone-failure-drill.txt).
 Known single points: the k3s control-plane server, the NAT instance and the MySQL primary are single instances (the
 replica and a documented promote procedure cover the DB; the others are accepted for budget reasons, ADR 0001/0003).
+
+**Zone-failure drill**
+
+![Zone-failure drill](docs/screenshots/s13-zone-drill.png)
 
 ### Well-Architected review
 
@@ -325,8 +562,10 @@ Full table, estimate for a 24/7 month, and 8 optimizations: [docs/cost.md](docs/
 (≈ $0.17/hour) if left running 24/7, so the $15 budget allows about 86 running hours; the platform was therefore created
 and destroyed on demand. The budget alert is not available in the Learner Lab; the lab spend counter is shown instead.
 
-![pricing calculator](docs/screenshots/s13-pricing-calculator.png)
-![lab spend](docs/screenshots/s13-lab-spend.png)
+
+**Learner Lab spend counter**
+
+![Learner Lab spend counter](docs/screenshots/s13-lab-spend.png)
 
 ### Teardown proof
 
