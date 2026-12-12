@@ -3,11 +3,13 @@
 set -euo pipefail
 
 # t3.nano has 512 MB RAM: dnf gets OOM-killed while loading repo metadata without swap.
+# The AMI also enables zram swap, which lives in that same RAM and by default is preferred
+# over disk swap: give the swap file the higher priority (kept after a reboot).
 if [ ! -f /swapfile ]; then
   dd if=/dev/zero of=/swapfile bs=1M count=1024
   chmod 600 /swapfile
   mkswap /swapfile
-  echo "/swapfile none swap defaults 0 0" >> /etc/fstab
+  echo "/swapfile none swap defaults,pri=200 0 0" >> /etc/fstab
 fi
 swapon -a
 
