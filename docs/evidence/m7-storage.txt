@@ -92,3 +92,50 @@ True	gp3	8	/dev/xvda	None
 ci-zangar-boranbai-2356-db-hourly
 hourly-ebs-snapshots	cron(0 * ? * * *)	7
 recovery points in the vault: 17
+
+# 2026-12-12Z re-applied: lifecycle now matches the attachment keys (items/)
+# aws s3api get-bucket-lifecycle-configuration
+{
+    "TransitionDefaultMinimumObjectSize": "all_storage_classes_128K",
+    "Rules": [
+        {
+            "ID": "attachments-tiering",
+            "Filter": {
+                "Prefix": "items/"
+            },
+            "Status": "Enabled",
+            "Transitions": [
+                {
+                    "Days": 30,
+                    "StorageClass": "STANDARD_IA"
+                }
+            ],
+            "NoncurrentVersionExpiration": {
+                "NoncurrentDays": 7
+            }
+        },
+        {
+            "Expiration": {
+                "Days": 7
+            },
+            "ID": "backups-retention",
+            "Filter": {
+                "Prefix": "backups/"
+            },
+            "Status": "Enabled",
+            "NoncurrentVersionExpiration": {
+                "NoncurrentDays": 1
+            }
+        },
+        {
+            "ID": "abort-incomplete-uploads",
+            "Filter": {
+                "Prefix": ""
+            },
+            "Status": "Enabled",
+            "AbortIncompleteMultipartUpload": {
+                "DaysAfterInitiation": 1
+            }
+        }
+    ]
+}

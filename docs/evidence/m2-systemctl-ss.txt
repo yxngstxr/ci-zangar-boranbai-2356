@@ -1,0 +1,45 @@
+﻿# systemctl status and listening ports on a cluster node and on the database servers (via SSM; there is no SSH daemon)
+# 2026-12-12 19:49Z
+● k3s.service - Lightweight Kubernetes
+     Loaded: loaded (/etc/systemd/system/k3s.service; enabled; preset: disabled)
+     Active: active (running) since Sat 2026-12-12 19:24:01 UTC; 25min ago
+       Docs: https://k3s.io
+    Process: 26969 ExecStartPre=/sbin/modprobe br_netfilter (code=exited, status=0/SUCCESS)
+    Process: 26976 ExecStartPre=/sbin/modprobe overlay (code=exited, status=0/SUCCESS)
+   Main PID: 26978 (k3s-server)
+      Tasks: 80
+
+tcp   LISTEN 0      4096                         127.0.0.1:10010      0.0.0.0:*    users:(("containerd",pid=27043,fd=11))    
+tcp   LISTEN 0      4096                         127.0.0.1:6444       0.0.0.0:*    users:(("k3s-server",pid=26978,fd=21))    
+tcp   LISTEN 0      4096                         127.0.0.1:10249      0.0.0.0:*    users:(("k3s-server",pid=26978,fd=199))   
+tcp   LISTEN 0      4096                         127.0.0.1:10248      0.0.0.0:*    users:(("k3s-server",pid=26978,fd=175))   
+tcp   LISTEN 0      4096                         127.0.0.1:10259      0.0.0.0:*    users:(("k3s-server",pid=26978,fd=208))   
+tcp   LISTEN 0      4096                         127.0.0.1:10258      0.0.0.0:*    users:(("k3s-server",pid=26978,fd=202))   
+tcp   LISTEN 0      4096                         127.0.0.1:10257      0.0.0.0:*    users:(("k3s-server",pid=26978,fd=149))   
+tcp   LISTEN 0      4096                         127.0.0.1:10256      0.0.0.0:*    users:(("k3s-server",pid=26978,fd=198))   
+tcp   LISTEN 0      4096                                 *:6443             *:*    users:(("k3s-server",pid=26978,fd=12))    
+tcp   LISTEN 0      4096                                 *:10250            *:*    users:(("k3s-server",pid=26978,fd=165))   
+
+● mysqld.service - MySQL Server
+     Loaded: loaded (/usr/lib/systemd/system/mysqld.service; enabled; preset: disabled)
+     Active: active (running) since Sat 2026-12-12 19:23:37 UTC; 26min ago
+       Docs: man:mysqld(8)
+             http://dev.mysql.com/doc/refman/en/using-systemd.html
+   Main PID: 26157 (mysqld)
+     Status: "Server is operational"
+      Tasks: 35 (limit: 1060)
+
+tcp   LISTEN 0      120                            0.0.0.0:3306      0.0.0.0:*    users:(("mysqld",pid=26157,fd=19))        
+
+● clickhouse-server.service - ClickHouse Server (analytic DBMS for big data)
+     Loaded: loaded (/usr/lib/systemd/system/clickhouse-server.service; enabled; preset: disabled)
+     Active: active (running) since Sat 2026-12-12 19:23:47 UTC; 26min ago
+   Main PID: 26097 (clickhouse-serv)
+      Tasks: 194 (limit: 2255)
+     Memory: 229.9M
+        CPU: 2min 31.283s
+     CGroup: /system.slice/clickhouse-server.service
+
+tcp   LISTEN 0      4096                           0.0.0.0:9000      0.0.0.0:*    users:(("clickhouse-serv",pid=26097,fd=50))
+tcp   LISTEN 0      4096                           0.0.0.0:8123      0.0.0.0:*    users:(("clickhouse-serv",pid=26097,fd=49))
+

@@ -158,9 +158,19 @@ Secrets Manager at boot (section 8). IMDSv2 is required on every instance (`Http
 backups and the lag publisher run as the unprivileged `dbbackup` user with a 0400 option file. MySQL's X protocol is
 off. `ss -tulpn` after closing ports: MySQL only 3306; ClickHouse only 8123 and 9000
 ([m3-open-ports-after.txt](docs/evidence/m3-open-ports-after.txt)). No public SSH: access via SSM.
-**Finding:** on the rebuilt stack `sshd` was listening on port 22 again (screenshot below), although the boot
-scripts disable it. No security group or NACL rule allows port 22, so it was not reachable. The scripts now also
-`mask` the unit; this change was made after teardown and has not been re-checked on a running VM.
+**Finding (fixed):** on the first rebuilt stack `sshd` was listening on port 22 again, although the boot scripts
+disable it (no security group or NACL rule allows port 22, so it was not reachable). The scripts now also `mask`
+the unit. Re-checked on the next rebuild: `masked`, nothing listens on 22
+([m2-systemctl-ss.txt](docs/evidence/m2-systemctl-ss.txt), with `systemctl status` of a cluster node and the DB
+servers).
+
+**Finding (fixed):** on that rebuild the NAT instance (t3.nano, 512 MB) ran out of memory during its first `dnf
+install`, so the private VMs had no egress. The image enables zram swap, which lives in the same RAM and is used
+before the swap file. The swap file now has the higher priority; the replaced NAT instance booted cleanly.
+
+**Services on a cluster node and a DB server**
+
+![systemctl status](docs/screenshots/s03-systemctl.png)
 
 **EC2 instances**
 
@@ -205,7 +215,7 @@ deploy script from Secrets Manager (never in git).
 
 **Node / zone failure drills.**
 - Node drain: [m4-node-drain-drill.txt](docs/evidence/m4-node-drain-drill.txt).
-- **Whole zone us-east-1a out** ([m7-zone-failure-drill.txt](docs/evidence/m7-zone-failure-drill.txt)): I stopped the agent VM in us-east-1a and removed that zone's subnet from the node group, while a probe on the k3s server called the public ALB every 0.5 s. Result: 496 requests, 29 not HTTP 200 (5.8 %), all within 67 s (08:24:49-08:25:56Z): 502 while the ALB still sent traffic to the dead target, then 3 s timeouts, then 502 until the health check removed it; afterwards every request was 200 on the 1b nodes. The ASG launched a replacement node in 1b within ~90 s. Finding: pods on the dead node stayed in `Running` for the full 4 min watched, because the default `not-ready` toleration is 300 s. Fix applied afterwards: `tolerationSeconds: 30` in [k8s/20-deployment.yaml](k8s/20-deployment.yaml). After restoring both zones (ASG 1a+1b) the cluster returned to 3 Ready nodes and 2 running app pods. The zone drill was not repeated after the toleration change; rescheduling with 30 s is shown by the later self-healing drill (the pod on a terminated node was recreated on the surviving node within about 2 minutes, [m4-self-healing.txt](docs/evidence/m4-self-healing.txt)). Limitation: the k3s server and NAT are single instances in 1a, so a real loss of the whole zone would also take the control plane and egress (ADR 0001/0003).
+- **Whole zone us-east-1a out** ([m7-zone-failure-drill.txt](docs/evidence/m7-zone-failure-drill.txt)): I stopped the agent VM in us-east-1a and removed that zone's subnet from the node group, while a probe on the k3s server called the public ALB every 0.5 s. Result: 496 requests, 29 not HTTP 200 (5.8 %), all within 67 s (08:24:49-08:25:56Z): 502 while the ALB still sent traffic to the dead target, then 3 s timeouts, then 502 until the health check removed it; afterwards every request was 200 on the 1b nodes. The ASG launched a replacement node in 1b within ~90 s. Finding: pods on the dead node stayed in `Running` for the full 4 min watched, because the default `not-ready` toleration is 300 s. Fix applied afterwards: `tolerationSeconds: 30` in [k8s/20-deployment.yaml](k8s/20-deployment.yaml). After restoring both zones (ASG 1a+1b) the cluster returned to 3 Ready nodes and 2 running app pods. The drill was then repeated on the rebuilt stack with the fix ([m7-zone-failure-drill-rerun.txt](docs/evidence/m7-zone-failure-drill-rerun.txt)): the app pod from us-east-1a was recreated in us-east-1b and `Running` 90 s after the failure; 518 requests to `/api/items`, 33 not HTTP 200 (6.4 %), all within 75 s (19:42:28-19:43:43Z). Limitation: the k3s server and NAT are single instances in 1a, so a real loss of the whole zone would also take the control plane and egress (ADR 0001/0003).
 
 ## 5. Load balancing and auto scaling
 
@@ -280,9 +290,9 @@ because no domain is available in the lab; with a domain the same listener would
   Snapshot schedule: AWS Backup plan `hourly-ebs-snapshots`, `cron(0 * ? * * *)`, retention 7 days
   ([m3-scheduled-backups.txt](docs/evidence/m3-scheduled-backups.txt)).
 
-Note: the evidence file and the lifecycle screenshot below were taken with the prefix `attachments/`, which did
-not match the keys the application writes (`items/...`), so the tiering rule had no effect then. The prefix was
-corrected in [infra/modules/storage/main.tf](infra/modules/storage/main.tf) after teardown and has not been re-applied.
+An earlier version of the rule used the prefix `attachments/`, which did not match the keys the application writes
+(`items/...`). It was corrected and re-applied; the screenshot below and the last section of the evidence file
+show the current rules.
 
 **Bucket versioning**
 
@@ -325,9 +335,7 @@ corrected in [infra/modules/storage/main.tf](infra/modules/storage/main.tf) afte
   for the stats endpoint ([m4-clickhouse-events.txt](docs/evidence/m4-clickhouse-events.txt)).
 - **Roles:** `admin` (not used by the app), `app_rw` (SELECT/INSERT/UPDATE/DELETE on `tournaments`), `app_ro`
   (SELECT). The table is created by the boot SQL, so the app needs no DDL rights. Denied actions for each limited
-  role: [m3-role-denials.txt](docs/evidence/m3-role-denials.txt) (cloud). That cloud run and its screenshot show that
-  `app_rw` still had CREATE, ALTER and INDEX; they were removed afterwards and the result was verified on a local
-  MySQL 8.4.6 container, not in AWS: [m3-role-denials-local.txt](docs/evidence/m3-role-denials-local.txt).
+  role: [m3-role-denials.txt](docs/evidence/m3-role-denials.txt) (run from an app pod against the cloud VMs).
 - **Password policy:** min length 12, symbol not required: MySQL `validate_password` configured accordingly, `app/security.py`
   and `POST /api/admin/check-password`, CI gate `tests/test_policy.py` (it also checks the settings of the Terraform-generated passwords). A weak password is rejected in all three
   ([m3-password-policy.txt](docs/evidence/m3-password-policy.txt)).
@@ -462,9 +470,10 @@ corrected in [infra/modules/storage/main.tf](infra/modules/storage/main.tf) afte
 | TLS | manual | self-signed certificate (browser warning) | MEDIUM | accepted: no domain in the lab (ADR 0004); TLS 1.3 policy |
 | Platform | manual | CI uses stored session keys | MEDIUM | accepted: lab has no OIDC (ADR 0007), keys expire with the session |
 | DB exposure | manual | MySQL X protocol listening | LOW | **fixed**: `mysqlx=OFF` |
-| Least privilege | manual review | `app_rw` had CREATE, ALTER, INDEX | MEDIUM | **fixed in code**, verified on local MySQL 8.4 |
-| Hardening | `ss -tulpn` | `sshd` listening on 22 on rebuilt VMs (no rule allows it) | LOW | **fixed in code** (`systemctl mask`), not re-checked in AWS |
-| Storage review | manual review | lifecycle prefix did not match attachment keys | LOW | **fixed in code** (`items/`), not re-applied |
+| Least privilege | manual review | `app_rw` had CREATE, ALTER, INDEX | MEDIUM | **fixed**: DML only, denials re-checked in AWS |
+| Hardening | `ss -tulpn` | `sshd` listening on 22 on rebuilt VMs (no rule allows it) | LOW | **fixed** (`systemctl mask`), re-checked in AWS |
+| Storage review | manual review | lifecycle prefix did not match attachment keys | LOW | **fixed** (`items/`), re-applied |
+| Reliability | boot log | NAT instance out of memory on first boot, private VMs without egress | HIGH | **fixed**: swap file preferred over zram |
 
 [.trivyignore](.trivyignore) holds the accepted IaC findings, each with a justification.
 
@@ -550,13 +559,18 @@ corrected in [infra/modules/storage/main.tf](infra/modules/storage/main.tf) afte
 
 ## 13. High availability, Well-Architected and cost
 
-**Zone-failure drill results:** see section 4 and [m7-zone-failure-drill.txt](docs/evidence/m7-zone-failure-drill.txt).
+**Zone-failure drill results:** see section 4, [m7-zone-failure-drill.txt](docs/evidence/m7-zone-failure-drill.txt)
+(first run) and [m7-zone-failure-drill-rerun.txt](docs/evidence/m7-zone-failure-drill-rerun.txt) (with the fix).
 Known single points: the k3s control-plane server, the NAT instance and the MySQL primary are single instances (the
 replica and a documented promote procedure cover the DB; the others are accepted for budget reasons, ADR 0001/0003).
 
 **Zone-failure drill**
 
 ![Zone-failure drill](docs/screenshots/s13-zone-drill.png)
+
+**Repeated drill: the pod is rescheduled to us-east-1b**
+
+![Repeated zone-failure drill](docs/screenshots/s13-zone-drill-rerun.png)
 
 ### Well-Architected review
 

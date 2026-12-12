@@ -7,7 +7,7 @@
   .\scripts\demo-for-screenshots.ps1          # all blocks
   .\scripts\demo-for-screenshots.ps1 -Only s04 # blocks whose file name starts with s04
 #>
-param([string]$Only = '')
+param([string[]]$Only = @())
 $ErrorActionPreference = 'Continue'
 $env:PYTHONIOENCODING = 'utf-8'
 $p = 'ci-zangar-boranbai-2356'
@@ -24,7 +24,11 @@ $steps = @(
   @('s03-ss-tulpn', 'Open ports on the DB VMs (ss -tulpn)', {
       .\scripts\ssm-run.ps1 mysql-primary 'ss -tulpn | grep LISTEN'
       .\scripts\ssm-run.ps1 clickhouse 'ss -tulpn | grep LISTEN' }),
-  @('s04-nodes-zones', 'Cluster nodes per zone', { .\scripts\ssm-run.ps1 k3s-server "$kube kubectl get nodes -L topology.kubernetes.io/zone" }),
+  @('s03-systemctl', 'systemctl status on a cluster node and a DB server', {
+      # tr: drop the non-ASCII bullet, which the AWS CLI cannot print on a non-UTF-8 Windows console.
+      .\scripts\ssm-run.ps1 k3s-server 'systemctl status k3s --no-pager -n 0 | head -n 6 | tr -cd "\11\12\40-\176"'
+      .\scripts\ssm-run.ps1 mysql-primary 'systemctl status mysqld --no-pager -n 0 | head -n 6 | tr -cd "\11\12\40-\176"' }),
+  @('s04-nodes-zones','Cluster nodes per zone', { .\scripts\ssm-run.ps1 k3s-server "$kube kubectl get nodes -L topology.kubernetes.io/zone" }),
   @('s04-pods-hpa', 'Pods spread over zones + HPA (target 50 %)', {
       .\scripts\ssm-run.ps1 k3s-server "$kube kubectl -n tournaments get pods -o custom-columns=POD:.metadata.name,READY:.status.containerStatuses[0].ready,STATUS:.status.phase,NODE:.spec.nodeName; kubectl get nodes -L topology.kubernetes.io/zone; kubectl -n tournaments get hpa" }),
   @('s04-rollout-history', 'Rolling update history', { .\scripts\ssm-run.ps1 k3s-server "$kube kubectl -n tournaments rollout history deploy/app" }),
@@ -69,11 +73,18 @@ $steps = @(
       aws cloudwatch describe-alarm-history --alarm-name "$p-alb-5xx" --history-item-type StateUpdate --max-records 6 --query 'AlarmHistoryItems[].[Timestamp,HistorySummary]' --output table
       aws cloudwatch describe-alarm-history --alarm-name "$p-cpu-high" --history-item-type StateUpdate --max-records 6 --query 'AlarmHistoryItems[].[Timestamp,HistorySummary]' --output table }),
   @('s13-zone-drill', 'Zone-failure drill (us-east-1a out)', { Get-Content docs\evidence\m7-zone-failure-drill.txt | Select-Object -First 70 }),
-  @('s13-timings', 'terraform destroy / apply timings', { Get-Content docs\evidence\m7-destroy-apply-timing.txt })
+  @('s13-zone-drill-rerun', 'Zone-failure drill repeated: pod rescheduled to us-east-1b', {
+      $t = Get-Content docs\evidence\m7-zone-failure-drill-rerun.txt
+      $from = ($t | Select-String -SimpleMatch 'FAILURE of us-east-1a').LineNumber - 1
+      $to = ($t | Select-String -SimpleMatch '+150s').LineNumber - 2
+      $sum = ($t | Select-String -SimpleMatch '## Probe summary').LineNumber - 1
+      $t[$from..$to]
+      $t[$sum..($sum + 6)] }),
+  @('s13-timings','terraform destroy / apply timings', { Get-Content docs\evidence\m7-destroy-apply-timing.txt })
 )
 
 foreach ($s in $steps) {
-    if ($Only -and -not $s[0].StartsWith($Only)) { continue }
+    if ($Only -and -not ($Only | Where-Object { $s[0].StartsWith($_) })) { continue }
     Clear-Host
     Write-Host "=== SCREENSHOT: $($s[0]).png  -  $($s[1]) ===" -ForegroundColor Yellow
     Write-Host ''
