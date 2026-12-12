@@ -150,7 +150,7 @@ still protects the DB if someone later attaches a permissive security group by m
 ## 4. Compute, Linux and the Kubernetes cluster
 
 **Templates and startup scripts.** Launch templates in `infra/modules/cluster` and `infra/modules/database`;
-bootstrap scripts [k3s-server.sh.tftpl](infra/modules/cluster/), [mysql.sh.tftpl](infra/modules/database/mysql.sh.tftpl),
+bootstrap scripts [server.sh.tftpl](infra/modules/cluster/server.sh.tftpl), [mysql.sh.tftpl](infra/modules/database/mysql.sh.tftpl),
 [clickhouse.sh.tftpl](infra/modules/database/clickhouse.sh.tftpl). They contain no secrets: passwords are read from
 Secrets Manager at boot (section 8). IMDSv2 is required on every instance (`HttpTokens=required`).
 
@@ -158,6 +158,9 @@ Secrets Manager at boot (section 8). IMDSv2 is required on every instance (`Http
 backups and the lag publisher run as the unprivileged `dbbackup` user with a 0400 option file. MySQL's X protocol is
 off. `ss -tulpn` after closing ports: MySQL only 3306; ClickHouse only 8123 and 9000
 ([m3-open-ports-after.txt](docs/evidence/m3-open-ports-after.txt)). No public SSH: access via SSM.
+**Finding:** on the rebuilt stack `sshd` was listening on port 22 again (screenshot below), although the boot
+scripts disable it. No security group or NACL rule allows port 22, so it was not reachable. The scripts now also
+`mask` the unit; this change was made after teardown and has not been re-checked on a running VM.
 
 **EC2 instances**
 
@@ -202,7 +205,7 @@ deploy script from Secrets Manager (never in git).
 
 **Node / zone failure drills.**
 - Node drain: [m4-node-drain-drill.txt](docs/evidence/m4-node-drain-drill.txt).
-- **Whole zone us-east-1a out** ([m7-zone-failure-drill.txt](docs/evidence/m7-zone-failure-drill.txt)): I stopped the agent VM in us-east-1a and removed that zone's subnet from the node group, while a probe on the k3s server called the public ALB every 0.5 s. Result: 496 requests, 29 not HTTP 200 (5.8 %), all within 67 s (08:24:49-08:25:56Z): 502 while the ALB still sent traffic to the dead target, then 3 s timeouts, then 502 until the health check removed it; afterwards every request was 200 on the 1b nodes. The ASG launched a replacement node in 1b within ~90 s. Finding: pods on the dead node stayed in `Running` for the full 4 min watched, because the default `not-ready` toleration is 300 s. Fix applied afterwards: `tolerationSeconds: 30` in [k8s/20-deployment.yaml](k8s/20-deployment.yaml). After restoring both zones (ASG 1a+1b) the cluster returned to 3 Ready nodes and 2 running app pods. Limitation: the k3s server and NAT are single instances in 1a, so a real loss of the whole zone would also take the control plane and egress (ADR 0001/0003).
+- **Whole zone us-east-1a out** ([m7-zone-failure-drill.txt](docs/evidence/m7-zone-failure-drill.txt)): I stopped the agent VM in us-east-1a and removed that zone's subnet from the node group, while a probe on the k3s server called the public ALB every 0.5 s. Result: 496 requests, 29 not HTTP 200 (5.8 %), all within 67 s (08:24:49-08:25:56Z): 502 while the ALB still sent traffic to the dead target, then 3 s timeouts, then 502 until the health check removed it; afterwards every request was 200 on the 1b nodes. The ASG launched a replacement node in 1b within ~90 s. Finding: pods on the dead node stayed in `Running` for the full 4 min watched, because the default `not-ready` toleration is 300 s. Fix applied afterwards: `tolerationSeconds: 30` in [k8s/20-deployment.yaml](k8s/20-deployment.yaml). After restoring both zones (ASG 1a+1b) the cluster returned to 3 Ready nodes and 2 running app pods. The zone drill was not repeated after the toleration change; rescheduling with 30 s is shown by the later self-healing drill (the pod on a terminated node was recreated on the surviving node within about 2 minutes, [m4-self-healing.txt](docs/evidence/m4-self-healing.txt)). Limitation: the k3s server and NAT are single instances in 1a, so a real loss of the whole zone would also take the control plane and egress (ADR 0001/0003).
 
 ## 5. Load balancing and auto scaling
 
@@ -242,7 +245,7 @@ on ASG average CPU 50 %, min 2 / max 4. Scale-in is slow on purpose, so a short 
 
 ![ASG activity: scale out and scale in](docs/screenshots/s05-asg.png)
 
-**Load test** (k6 from a temporary VM inside the VPC, [loadtest/k6.js](loadtest/k6.js)): ramp to 150 VUs, 12 min.
+**Load test** (k6 from a temporary VM inside the VPC, [loadtest/k6.js](loadtest/k6.js)): 12 min, peak 150 VUs on the first run and up to 120 VUs on the rebuilt stack.
 Result on the rebuilt stack: 161,326 requests, 0 failed, p95 109 ms, 224 req/s. Pods 2 → 8 → 2 and nodes 2 → 3 (target tracking at 09:14Z) in
 [m7-loadtest-scaling.txt](docs/evidence/m7-loadtest-scaling.txt); first run before the rebuild: 164,476 requests, p95 72 ms, scale-in 4 → 2 in
 [m6-loadtest-scaling.txt](docs/evidence/m6-loadtest-scaling.txt) and [m6-node-scaling.txt](docs/evidence/m6-node-scaling.txt).
@@ -270,12 +273,16 @@ because no domain is available in the lab; with a domain the same listener would
 [docs/evidence/m7-storage.txt](docs/evidence/m7-storage.txt):
 - Bucket `ci-zangar-boranbai-2356-files-758358555496`: **versioning enabled**, **Block Public Access all four on**,
   default encryption **AES256**, policy denies non-TLS access.
-- Lifecycle JSON: `attachments/` → STANDARD_IA after 30 days; `backups/` expire after 7 days (= backup_retention_days);
+- Lifecycle JSON: `items/` (the attachments) → STANDARD_IA after 30 days; `backups/` expire after 7 days (= backup_retention_days);
   incomplete multipart uploads aborted after 1 day.
 - Presigned URL works and expires: [m4-presigned-url.txt](docs/evidence/m4-presigned-url.txt).
 - DB data disks are separate gp3 volumes (10 GB, encrypted) mounted at `/var/lib/mysql`, not the OS disk.
   Snapshot schedule: AWS Backup plan `hourly-ebs-snapshots`, `cron(0 * ? * * *)`, retention 7 days
   ([m3-scheduled-backups.txt](docs/evidence/m3-scheduled-backups.txt)).
+
+Note: the evidence file and the lifecycle screenshot below were taken with the prefix `attachments/`, which did
+not match the keys the application writes (`items/...`), so the tiering rule had no effect then. The prefix was
+corrected in [infra/modules/storage/main.tf](infra/modules/storage/main.tf) after teardown and has not been re-applied.
 
 **Bucket versioning**
 
@@ -317,9 +324,12 @@ because no domain is available in the lab; with a domain the same listener would
 - **ClickHouse:** the app writes one event row per match event (`app/analytics.py`) and reads aggregates
   for the stats endpoint ([m4-clickhouse-events.txt](docs/evidence/m4-clickhouse-events.txt)).
 - **Roles:** `admin` (not used by the app), `app_rw` (SELECT/INSERT/UPDATE/DELETE on `tournaments`), `app_ro`
-  (SELECT). Denied actions for each limited role: [m3-role-denials.txt](docs/evidence/m3-role-denials.txt).
+  (SELECT). The table is created by the boot SQL, so the app needs no DDL rights. Denied actions for each limited
+  role: [m3-role-denials.txt](docs/evidence/m3-role-denials.txt) (cloud). That cloud run and its screenshot show that
+  `app_rw` still had CREATE, ALTER and INDEX; they were removed afterwards and the result was verified on a local
+  MySQL 8.4.6 container, not in AWS: [m3-role-denials-local.txt](docs/evidence/m3-role-denials-local.txt).
 - **Password policy:** min length 12, symbol not required: MySQL `validate_password` configured accordingly, `app/security.py`
-  and `POST /api/admin/check-password`, CI gate `tests/test_policy.py`. A weak password is rejected in all three
+  and `POST /api/admin/check-password`, CI gate `tests/test_policy.py` (it also checks the settings of the Terraform-generated passwords). A weak password is rejected in all three
   ([m3-password-policy.txt](docs/evidence/m3-password-policy.txt)).
 - **Backups and RPO:** hourly EBS snapshots (AWS Backup) + hourly `mysqldump` to S3 from the replica, both kept 7 days.
   Worst-case data loss is under 1 hour, which equals RPO 1 h.
@@ -359,8 +369,8 @@ because no domain is available in the lab; with a domain the same listener would
 ## 8. Identity and secrets
 
 - **Roles.** The lab does not allow creating IAM roles; every VM uses `LabInstanceProfile`. The least-privilege
-  design I would apply (k3s node, MySQL node, ClickHouse node, NAT, backup, CI) with the policy JSON is in
-  [docs/iam/README.md](docs/iam/README.md). Instance profile of every VM: [m7-secrets.txt](docs/evidence/m7-secrets.txt).
+  design I would apply is in [docs/iam/README.md](docs/iam/README.md): policy JSON for the k3s node, MySQL node,
+  ClickHouse node and CI; NAT and backup need only AWS managed policies. Instance profile of every VM: [m7-secrets.txt](docs/evidence/m7-secrets.txt).
 - **Secrets** (AWS Secrets Manager): `app` (SECRET_KEY, DB and ClickHouse passwords), `db` (admin, app_rw, app_ro,
   repl, backup), `k3s-token`. Nodes read them at boot with the instance role; the app reads them from files mounted from a
   Kubernetes Secret created at deploy time. Files on the DB node: `/root/.my.cnf` root 0400 and
@@ -452,6 +462,9 @@ because no domain is available in the lab; with a domain the same listener would
 | TLS | manual | self-signed certificate (browser warning) | MEDIUM | accepted: no domain in the lab (ADR 0004); TLS 1.3 policy |
 | Platform | manual | CI uses stored session keys | MEDIUM | accepted: lab has no OIDC (ADR 0007), keys expire with the session |
 | DB exposure | manual | MySQL X protocol listening | LOW | **fixed**: `mysqlx=OFF` |
+| Least privilege | manual review | `app_rw` had CREATE, ALTER, INDEX | MEDIUM | **fixed in code**, verified on local MySQL 8.4 |
+| Hardening | `ss -tulpn` | `sshd` listening on 22 on rebuilt VMs (no rule allows it) | LOW | **fixed in code** (`systemctl mask`), not re-checked in AWS |
+| Storage review | manual review | lifecycle prefix did not match attachment keys | LOW | **fixed in code** (`items/`), not re-applied |
 
 [.trivyignore](.trivyignore) holds the accepted IaC findings, each with a justification.
 

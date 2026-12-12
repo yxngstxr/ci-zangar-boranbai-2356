@@ -13,6 +13,11 @@ and imports them into ACM. The ALB:
 - listener **443** uses `ELBSecurityPolicy-TLS13-1-2-2021-06` (TLS 1.2/1.3 only);
 - `drop_invalid_header_fields = true`.
 
+## Alternatives considered
+- ACM public certificate: trusted by browsers and free, but needs a domain we control. None in the lab.
+- Let's Encrypt on the nodes: also needs a domain, and TLS would no longer terminate on the ALB.
+- HTTP only: simplest, but the assignment requires HTTPS and passwords would travel in clear text.
+
 ## Consequences
 - (+) Traffic between the browser and the ALB is encrypted. The setup is fully reproducible with `terraform apply`.
 - (−) Browsers show "Your connection is not private": no public CA vouches for the certificate,

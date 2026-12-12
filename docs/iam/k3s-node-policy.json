@@ -13,7 +13,11 @@
     {
       "Sid": "PullOwnImageOnly",
       "Effect": "Allow",
-      "Action": ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer", "ecr:BatchCheckLayerAvailability"],
+      "Action": [
+        "ecr:BatchGetImage",
+        "ecr:GetDownloadUrlForLayer",
+        "ecr:BatchCheckLayerAvailability"
+      ],
       "Resource": "arn:aws:ecr:us-east-1:758358555496:repository/ci-zangar-boranbai-2356/app"
     },
     {
@@ -25,7 +29,10 @@
     {
       "Sid": "AttachmentsPrefixReadWrite",
       "Effect": "Allow",
-      "Action": ["s3:GetObject", "s3:PutObject"],
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject"
+      ],
       "Resource": "arn:aws:s3:::ci-zangar-boranbai-2356-files-758358555496/items/*"
     },
     {
@@ -33,7 +40,38 @@
       "Effect": "Allow",
       "Action": "s3:ListBucket",
       "Resource": "arn:aws:s3:::ci-zangar-boranbai-2356-files-758358555496",
-      "Condition": { "StringLike": { "s3:prefix": ["items/*", ""] } }
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": [
+            "items/*",
+            ""
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "WriteOwnLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents",
+        "logs:DescribeLogStreams"
+      ],
+      "Resource": "arn:aws:logs:us-east-1:758358555496:log-group:/ci-zangar-boranbai-2356/app:*"
+    },
+    {
+      "Sid": "PublishOwnMetricNamespacesOnly",
+      "Effect": "Allow",
+      "Action": "cloudwatch:PutMetricData",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "cloudwatch:namespace": [
+            "CI/App",
+            "CI/K3s"
+          ]
+        }
+      }
     }
   ]
 }

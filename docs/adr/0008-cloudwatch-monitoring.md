@@ -31,6 +31,11 @@ cluster nodes are t3.small (2 GB).
   an SNS topic with an email subscription on ALARM and on OK. The address is not in the repo
   (`infra/local.auto.tfvars`, git-ignored).
 
+## Alternatives considered
+- Prometheus and Grafana in the cluster: richer queries, but they need memory and storage on 2 GB nodes,
+  and monitoring would fail together with the cluster it watches.
+- Amazon Managed Prometheus and Grafana: no servers to run, but extra cost and not available in the lab.
+
 ## Consequences
 - Basic EC2 monitoring has 5-minute resolution, so the CPU alarm needs 5 minutes of load.
 - The publisher is a single point of observability: if it stops, charts go flat (the db-down

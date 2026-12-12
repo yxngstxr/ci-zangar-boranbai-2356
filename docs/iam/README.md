@@ -9,10 +9,10 @@ goes through the instance profile (IMDSv2 only, hop limit 2 on k3s nodes so pods
 |---|---|---|---|
 | `ci-zangar-boranbai-2356-k3s-node` | k3s server + agent ASG | [k3s-node-policy.json](k3s-node-policy.json) + `AmazonSSMManagedInstanceCore` | read **only** its `app` and `k3s-token` secrets; pull **only** its ECR repo; read/write **only** `items/*` in its bucket |
 | `ci-zangar-boranbai-2356-mysql-node` | MySQL primary/replica | [mysql-node-policy.json](mysql-node-policy.json) + `AmazonSSMManagedInstanceCore` | read **only** the `db` secret; write **only** `backups/mysql/*` |
-| `ci-zangar-boranbai-2356-clickhouse-node` | ClickHouse | `GetSecretValue` on `.../app-*` + `AmazonSSMManagedInstanceCore` | read the ClickHouse password |
+| `ci-zangar-boranbai-2356-clickhouse-node` | ClickHouse | [clickhouse-node-policy.json](clickhouse-node-policy.json) + `AmazonSSMManagedInstanceCore` | read the `app` secret (ClickHouse password), write its logs and metrics |
 | `ci-zangar-boranbai-2356-nat` | NAT instance | `AmazonSSMManagedInstanceCore` only | nothing else |
 | `ci-zangar-boranbai-2356-backup` | AWS Backup plan | `AWSBackupServiceRolePolicyForBackup` | snapshot the tagged volumes |
-| `ci-zangar-boranbai-2356-github-deploy` | GitHub Actions via **OIDC** (`token.actions.githubusercontent.com`, `sub = repo:yxngstxr/ci-zangar-boranbai-2356:ref:refs/heads/main`) | ECR push to its repo, `ssm:SendCommand` on the k3s server only | build and deploy, no long-lived keys |
+| `ci-zangar-boranbai-2356-github-deploy` | GitHub Actions via **OIDC** (`token.actions.githubusercontent.com`, `sub = repo:yxngstxr/ci-zangar-boranbai-2356:ref:refs/heads/main`) | [github-deploy-policy.json](github-deploy-policy.json) | build and deploy, no long-lived keys |
 
 Gap in the lab: `LabRole` can do much more than these policies, for example read any secret or
 bucket in the account. The risk is limited because the lab account holds only this project.

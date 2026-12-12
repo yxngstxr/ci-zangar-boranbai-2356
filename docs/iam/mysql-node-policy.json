@@ -10,8 +10,35 @@
     {
       "Sid": "WriteBackupsPrefixOnly",
       "Effect": "Allow",
-      "Action": ["s3:PutObject", "s3:GetObject"],
+      "Action": [
+        "s3:PutObject",
+        "s3:GetObject"
+      ],
       "Resource": "arn:aws:s3:::ci-zangar-boranbai-2356-files-758358555496/backups/mysql/*"
+    },
+    {
+      "Sid": "WriteOwnLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents",
+        "logs:DescribeLogStreams"
+      ],
+      "Resource": "arn:aws:logs:us-east-1:758358555496:log-group:/ci-zangar-boranbai-2356/db:*"
+    },
+    {
+      "Sid": "PublishOwnMetricNamespacesOnly",
+      "Effect": "Allow",
+      "Action": "cloudwatch:PutMetricData",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "cloudwatch:namespace": [
+            "CI/MySQL",
+            "CWAgent"
+          ]
+        }
+      }
     }
   ]
 }

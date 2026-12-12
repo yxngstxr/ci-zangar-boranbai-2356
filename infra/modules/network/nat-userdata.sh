@@ -29,3 +29,4 @@ systemctl enable --now iptables
 
 # Remote access only through SSM Session Manager: no SSH daemon.
 systemctl disable --now sshd.service || true
+systemctl mask sshd.service || true # nothing may start it again, not even after a reboot

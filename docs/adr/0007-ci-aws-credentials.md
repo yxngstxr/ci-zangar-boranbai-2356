@@ -19,6 +19,12 @@ repository, so no long-lived keys exist anywhere. In AWS Academy Learner Lab the
 - Deploy goes through SSM Run Command on the k3s server (`scripts/deploy.sh`): the Kubernetes
   API is never exposed, and app secrets are read from Secrets Manager inside AWS, not by CI.
 
+## Alternatives considered
+- GitHub OIDC with an IAM role: the preferred design, blocked because the lab cannot create the provider or role.
+- A self-hosted runner on an instance with `LabInstanceProfile`: no keys in GitHub, but one more VM to pay for
+  and patch, and a public repository must not run untrusted pull requests on it.
+- Manual deploy from a laptop: no stored keys, but no pipeline and no automatic rollback.
+
 ## Consequences
 - The credentials expire after ~4 h: after every Start Lab they must be pasted again into the
   repository secrets, otherwise the push/deploy steps fail (the checks still run).

@@ -1,0 +1,13 @@
+# Role check after narrowing app_rw to DML only (2026-12-12).
+# Run on a throwaway MySQL 8.4.6 container on a laptop, NOT in AWS: app/sql/mysql_roles.sql applied as-is,
+# except that the app-subnet host 10.18.10.0/23 was replaced by '%' so the test client could connect.
+# The cloud evidence (m3-role-denials.txt) was collected before this change.
+app_rw: create_all() at startup OK
+app_rw: insert / select / update / delete OK
+app_rw: 'CREATE TABLE t (id INT)' -> DENIED 1142 CREATE command denied
+app_rw: 'ALTER TABLE items ADD COLUMN x INT' -> DENIED 1142 ALTER command denied
+app_rw: 'CREATE INDEX i ON items (title)' -> DENIED 1142 INDEX command denied
+app_rw: 'DROP TABLE items' -> DENIED 1142 DROP command denied
+app_ro: "INSERT INTO items (title, description, created_at) VALUES ('x', '', NOW())" -> DENIED 1142 INSERT command denied
+GRANT USAGE ON *.* TO `app_rw`@`%`
+GRANT SELECT, INSERT, UPDATE, DELETE ON `tournaments`.* TO `app_rw`@`%`

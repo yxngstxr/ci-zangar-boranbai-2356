@@ -14,3 +14,4 @@ sed -i 's/^upgrade_type.*/upgrade_type = security/; s/^apply_updates.*/apply_upd
 systemctl enable --now dnf-automatic.timer
 # Remote access only through SSM Session Manager: no SSH daemon at all.
 systemctl disable --now sshd.service || true
+systemctl mask sshd.service || true # nothing may start it again, not even after a reboot

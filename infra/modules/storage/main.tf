@@ -1,4 +1,4 @@
-# Object storage: one bucket for app attachments (prefix attachments/) and
+# Object storage: one bucket for app attachments (prefix items/, see app/main.py) and
 # database backups (prefix backups/). Versioning, SSE, Block Public Access and a
 # TLS-only policy come from the lab_bucket module.
 
@@ -19,7 +19,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "this" {
     id     = "attachments-tiering"
     status = "Enabled"
     filter {
-      prefix = "attachments/"
+      prefix = "items/"
     }
     transition {
       days          = 30
