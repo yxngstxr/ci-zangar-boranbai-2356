@@ -331,8 +331,9 @@ show the current rules.
 - **Engine/versions:** MySQL 8.4 LTS primary (10.18.20.10, us-east-1a) and replica (10.18.21.10, us-east-1b);
   ClickHouse (10.18.20.20). GTID-based asynchronous replication, SSL required
   ([m3-replication.txt](docs/evidence/m3-replication.txt)); replication lag is published to CloudWatch every minute.
-- **ClickHouse:** the app writes one event row per match event (`app/analytics.py`) and reads aggregates
-  for the stats endpoint ([m4-clickhouse-events.txt](docs/evidence/m4-clickhouse-events.txt)).
+- **ClickHouse:** the app writes one event row for every create, update, delete and attachment upload
+  (`app/analytics.py`). The app only writes; reports are run with SQL on the database, there is no statistics page
+  ([m4-clickhouse-events.txt](docs/evidence/m4-clickhouse-events.txt)).
 - **Roles:** `admin` (not used by the app), `app_rw` (SELECT/INSERT/UPDATE/DELETE on `tournaments`), `app_ro`
   (SELECT). The table is created by the boot SQL, so the app needs no DDL rights. Denied actions for each limited
   role: [m3-role-denials.txt](docs/evidence/m3-role-denials.txt) (run from an app pod against the cloud VMs).
